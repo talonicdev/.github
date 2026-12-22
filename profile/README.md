@@ -13,13 +13,26 @@ The jobs table has no property column. Follow issue `FX-101839` to property `PRP
 The two fictional exports each total 170. Two invoices still disagree with their approvals. In a new folder with Node.js 22, run the [example](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.mjs) without an API key.
 
 ```sh
-npm install --ignore-scripts --save-exact @talonic/mcp@0.1.173
+npm install --ignore-scripts --save-exact @talonic/mcp@0.1.176
 node node_modules/@talonic/mcp/examples/replay-check/import.mjs
 ```
 
 Look at `review` in the two reports. The first names A and B. After a correction, only B remains. Its invoice is 85 and its approval is 100. [Reuse the rules on your own exports](https://talonic.com/docs/workflows/compare-csv-files).
 
 What if a job is missing from every export? [Check the same records from Finance and Operations](https://talonic.com/docs/workflows/compare-csv-files#job-log) against an independent list of jobs.
+
+## Match an invoice to a purchase order and two deliveries
+
+One £85 line arrived in two shipments. Joining each receipt directly to the invoice would count that line twice. [Follow the three-way match](https://talonic.com/docs/workflows/manage-business-records#partial-deliveries) or [inspect the read-only SQL](https://github.com/talonicdev/talonic-mcp/blob/main/skills/talonic-three-way-match/assets/three-way.sql).
+
+With Python 3.10 or later, [download the example](https://talonic.com/examples/three-way-match/talonic-three-way-match-v1.zip), unzip it and run each command separately from the folder containing `SKILL.md`.
+
+```sh
+python3 -I scripts/review.py --example original
+python3 -I scripts/review.py --example revised
+```
+
+Both reports exit with code 2 for review. The revised invoice fixes the £2 price difference. The delivery notes still leave two packs unaccounted for. [Use the skill with your own CSV files](https://github.com/talonicdev/talonic-mcp/tree/main/skills/talonic-three-way-match).
 
 ## Work with your data
 
@@ -30,4 +43,4 @@ What if a job is missing from every export? [Check the same records from Finance
 | [Measure database queries](https://talonic.com/docs/workflows/database-for-ai-agents) | Does a fast result reflect the latest records? |
 | [Extract invoice lines](https://talonic.com/docs/workflows/extract-invoice-pdf) | Which page supports the quantity and unit price? |
 
-For a connected workspace, [check the reader’s access](https://talonic.com/docs/workflows/govern-agent-data-access) and sign in through `https://mcp.talonic.com/mcp`. A new workspace may wait for approval. The two examples above work without one.
+For a connected workspace, [check the reader’s access](https://talonic.com/docs/workflows/govern-agent-data-access) and sign in through `https://mcp.talonic.com/mcp`. A new workspace may wait for approval. All three examples above work without one.
