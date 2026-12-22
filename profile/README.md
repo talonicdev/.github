@@ -13,11 +13,13 @@ The jobs table has no property column. Follow issue `FX-101839` to property `PRP
 The two fictional exports each total 170. Two invoices still disagree with their approvals. In a new folder with Node.js 22, run the [example](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.mjs) without an API key.
 
 ```sh
-npm install --ignore-scripts @talonic/mcp@0.1.172
+npm install --ignore-scripts --save-exact @talonic/mcp@0.1.173
 node node_modules/@talonic/mcp/examples/replay-check/import.mjs
 ```
 
 Look at `review` in the two reports. The first names A and B. After a correction, only B remains. Its invoice is 85 and its approval is 100. [Reuse the rules on your own exports](https://talonic.com/docs/workflows/compare-csv-files).
+
+What if a job is missing from every export? [Check the same records from Finance and Operations](https://talonic.com/docs/workflows/compare-csv-files#job-log) against an independent list of jobs.
 
 ## Work with your data
 
