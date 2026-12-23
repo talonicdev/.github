@@ -8,12 +8,25 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 The jobs table has no property column. Follow issue `FX-101839` to property `PRP-21346`. [Inspect all three records](https://github.com/talonicdev/talonic-mcp/tree/main/examples/schema-discovery) or connect Claude Code, Codex or another MCP client to the read-only sample at `https://mcp.talonic.com/sample`. Use fictional data only.
 
+## Check a CSV join in Python
+
+The [shipments file](https://talonic.com/examples/agent-tasks/shipments.csv) lists 42 units. After an inner join with [status updates](https://talonic.com/examples/agent-tasks/updates.csv), the total falls to 24. How can a smaller total still include a shipment twice?
+
+Save both fictional files in a new folder. In a fresh Python 3.10+ virtual environment, run the check locally without a key.
+
+```sh
+python -m pip install talonic==0.1.10
+python -m talonic inspect-csv shipments.csv updates.csv
+```
+
+[Check the join report](https://talonic.com/examples/agent-tasks/join-check.json). Matching `Code` to `Reference` produces three rows. Shipment A has two updates, so its ten units count twice. The blank code and C have no match, dropping 28 units. B contributes four. Count each shipment once and review the missing matches before you total the units.
+
 ## Compare two CSV files by ID and amount
 
 The two fictional exports each total 170. Two invoices still disagree with their approvals. In a new folder with Node.js 22, run the [example](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.mjs) without an API key.
 
 ```sh
-npm install --ignore-scripts --save-exact @talonic/mcp@0.1.176
+npm install --ignore-scripts --save-exact @talonic/mcp@0.1.179
 node node_modules/@talonic/mcp/examples/replay-check/import.mjs
 ```
 
@@ -43,4 +56,8 @@ Both reports exit with code 2 for review. The revised invoice fixes the £2 pric
 | [Measure database queries](https://talonic.com/docs/workflows/database-for-ai-agents) | Does a fast result reflect the latest records? |
 | [Extract invoice lines](https://talonic.com/docs/workflows/extract-invoice-pdf) | Which page supports the quantity and unit price? |
 
-For a connected workspace, [check the reader’s access](https://talonic.com/docs/workflows/govern-agent-data-access) and sign in through `https://mcp.talonic.com/mcp`. A new workspace may wait for approval. All three examples above work without one.
+For existing data, sign in through `https://mcp.talonic.com/mcp` and [check the reader’s access](https://talonic.com/docs/workflows/govern-agent-data-access). A new browser signup may need approval.
+
+The examples above work without a workspace. Start a [separate free trial](https://talonic.com/docs/quickstart) only if the person asks for one. Trials share a daily limit. Ask separately before uploading files or sending email.
+
+[Search guides, API operations and MCP tools](https://talonic.com/docs/search) with public keywords. For a private task, match it locally against `preview.workflows` in the [agent guide](https://talonic.com/.well-known/mcp.json).
