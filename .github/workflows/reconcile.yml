@@ -1,0 +1,26 @@
+name: Reconciliation example
+on:
+  push:
+    paths:
+      - 'skills/talonic-reconcile/**'
+      - '.github/workflows/reconcile.yml'
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node skills/talonic-reconcile/scripts/test.mjs
+      - uses: ./skills/talonic-reconcile
+        id: compare
+        with:
+          folder: skills/talonic-reconcile/scripts/demo
+      - name: Confirm the fictional example passed
+        env:
+          VERDICT: ${{ steps.compare.outputs.verdict }}
+          REASONS: ${{ steps.compare.outputs.reasons }}
+        run: test "$VERDICT" = checks_passed && test "$REASONS" = none

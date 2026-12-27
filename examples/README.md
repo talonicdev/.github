@@ -4,6 +4,7 @@ The files are fictional and open without an account. Choose a task that fits the
 
 | What you want to test | Choose |
 | --- | --- |
+| Two matching exports leave out the same job | [Check against an independent roster locally or in GitHub Actions](reconcile.md) |
 | A product that opens CSV and PDF files | [Net prices from two tables and four contracts](#compare-products-on-source-files) |
 | A product that opens CSV and text files, but no PDFs | [Overdue machines from two tables and written rules](#which-machines-are-overdue-for-service) |
 | A chat that takes only text | [One of four questions](#paste-one-file-into-a-chat), or the three messages about [overdue machines](#which-machines-are-overdue-for-service) |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Talonic Reconciliation"
+  short_description: "Check two CSV exports against an independent roster"
+  default_prompt: "Use $talonic-reconcile to check both exports against the roster and tell me what still needs review."

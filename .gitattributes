@@ -1,1 +1,4 @@
 examples/net-prices/*.pdf binary
+
+skills/talonic-reconcile/scripts/vendor/check.mjs -text
+skills/talonic-reconcile/scripts/demo/* text eol=lf

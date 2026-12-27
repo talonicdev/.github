@@ -1,0 +1,14 @@
+name: Talonic export reconciliation
+description: Check two CSVs against an independent roster, amounts, currency, period and row count. Emit only a verdict and reason codes.
+inputs:
+  folder:
+    description: Workspace-relative directory containing left.csv, right.csv, controls.json and roster.csv
+    required: true
+outputs:
+  verdict:
+    description: One of checks_passed, review, incomplete or no_result
+  reasons:
+    description: Comma-separated check categories, or none
+runs:
+  using: node24
+  main: action.mjs
