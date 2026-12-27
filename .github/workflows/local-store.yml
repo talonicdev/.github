@@ -1,0 +1,20 @@
+name: Local Python example
+on:
+  push:
+    paths:
+      - 'examples/local-store/**'
+      - '.github/workflows/local-store.yml'
+permissions:
+  contents: read
+jobs:
+  local-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B test_local.py
+        working-directory: examples/local-store
+      - run: python3 -B trial.py
+        working-directory: examples/local-store
