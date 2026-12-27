@@ -4,6 +4,8 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
+**Building an app before connecting a workspace?** Try the [experimental local Python store](https://github.com/talonicdev/.github/tree/main/examples/local-store). Follow IDs across sources, keep a record of where an answer came from and check it again after a correction. The example uses SQLite and no external packages.
+
 ## Can the next agent pick up the work?
 
 [Open a project with two reusable checks](https://github.com/talonicdev/.github/tree/main/examples/repeat). Ask one agent to match work orders to issues. In a fresh chat, ask another to review invoice amounts. Both work offline after setup. [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/main/examples/repeat.zip) and open it in a fresh directory. The project saves the questions and table mappings, so the next agent can run them again.
