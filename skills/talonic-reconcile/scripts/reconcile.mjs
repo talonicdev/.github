@@ -68,7 +68,7 @@ function positions(result) {
   return Object.fromEntries(Object.entries(index).map(([name, ids]) => [name, [...ids].sort((a, b) => a - b)]))
 }
 
-export function reconcile(workspace, folder, locate = false) {
+export function reconcile(workspace, folder, option) {
   let files
   try { files = inputs(workspace, folder) } catch { return none('inputs') }
   try {
@@ -82,11 +82,22 @@ export function reconcile(workspace, folder, locate = false) {
     if (child.status === 0 && result.status === 'checks_passed' && issues.length === 0 &&
         result.roster.status === 'compared' && result.comparison.ids_and_amounts === 'matched' &&
         result.sameBytes === false && result.controls.count > 0) {
-      return { verdict: 'checks_passed', reasons: ['none'] }
+      const response = { verdict: 'checks_passed', reasons: ['none'] }
+      if (option === '--next') {
+        // Use the bytes checked by the engine. A second read could capture a later export.
+        const previous = {
+          left: result.files.left.sha256,
+          right: result.files.right.sha256,
+          roster: result.roster.source.sha256
+        }
+        if (!Object.values(previous).every(x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x))) return none('contract')
+        response.previous = previous
+      }
+      return response
     }
     if (child.status === 2 && issues.length && ['review', 'incomplete'].includes(result.status)) {
       const response = { verdict: result.status, reasons: [...new Set(issues.map(category))].sort() }
-      if (locate) response.records = positions(result)
+      if (option === '--locate') response.records = positions(result)
       return response
     }
     return none('contract')

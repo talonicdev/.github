@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, writeFileSync, readFileSync, cpSync, rmSync, symlinkSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,10 +12,11 @@ const output = join(root, 'outputs')
 const demo = join(here, 'demo')
 let count = 0
 
-function run(folder, verdict, reasons, mode = 'cli', records) {
+function run(folder, verdict, reasons, mode = 'cli', records, previous) {
   writeFileSync(output, '')
   const action = mode === 'action'
-  const result = spawnSync(process.execPath, [join(here, action ? '..' : '.', mode + '.mjs'), ...(action ? [] : records ? ['--locate', folder] : [folder])], {
+  const args = action ? [] : mode === 'next' ? ['--next', folder] : records ? ['--locate', folder] : [folder]
+  const result = spawnSync(process.execPath, [join(here, action ? '..' : '.', action ? 'action.mjs' : 'cli.mjs'), ...args], {
     cwd: root, encoding: 'utf8', timeout: 10000,
     env: { GITHUB_WORKSPACE: root, INPUT_FOLDER: folder, GITHUB_OUTPUT: output }
   })
@@ -22,7 +24,7 @@ function run(folder, verdict, reasons, mode = 'cli', records) {
   // Compare exact output, including logs, to prevent accidental exposure of cells or paths.
   assert.equal(result.status, code, folder + ': expected ' + verdict)
   assert.equal(result.stderr, '')
-  assert.equal(result.stdout, JSON.stringify({ verdict, reasons: reasons.split(','), records }) + '\n')
+  assert.equal(result.stdout, JSON.stringify({ verdict, reasons: reasons.split(','), records, previous }) + '\n')
   assert.equal(readFileSync(output, 'utf8'), action ? 'verdict=' + verdict + '\nreasons=' + reasons + '\n' : '')
   count++
 }
@@ -60,6 +62,22 @@ try {
   run('no source', 'incomplete', 'count')
   variant('same file', { 'left.csv': () => readFileSync(join(demo, 'right.csv')) })
   run('same file', 'review', 'independence')
+  // Next week's run: the files of the last passed batch must not pass again.
+  const hash = file => createHash('sha256').update(readFileSync(join(demo, file))).digest('hex')
+  const last = { left: hash('left.csv'), right: hash('right.csv'), roster: hash('roster.csv') }
+  run('ok', 'checks_passed', 'none', 'next', undefined, last)
+  run('substitution', 'review', 'roster', 'next')
+  run('no source', 'incomplete', 'count', 'next')
+  run('not here', 'no_result', 'inputs', 'next')
+  const after = previous => ({ 'controls.json': s => JSON.stringify({ ...JSON.parse(s), previous }) })
+  variant('reused', after(last))
+  run('reused', 'review', 'previous,roster')
+  run('reused', 'review', 'previous,roster', 'action')
+  run('reused', 'review', 'previous,roster', 'next')
+  variant('same roster', after({ left: last.left, right: last.right }))
+  run('same roster', 'review', 'previous')
+  variant('fresh', after({ left: '0'.repeat(64), right: '1'.repeat(64), roster: '2'.repeat(64) }))
+  run('fresh', 'checks_passed', 'none')
   variant('invalid', { 'controls.json': () => 'secret-input' })
   run('invalid', 'no_result', 'check', 'action')
   mkdirSync(join(root, 'empty'))

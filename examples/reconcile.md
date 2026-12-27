@@ -30,6 +30,20 @@ For a recurring job, save the instructions with your project. Keep the files pri
 
 Want to hand a check to another agent? [Try a project with saved Talonic table comparisons](repeat/README.md). Those examples compare two tables. Keep using the separate roster here to detect shared omissions.
 
+## Check for last week's files
+
+A month and a record count can match across two weeks. The checker has no stored history. Confirm the export times and roster cutoff at the source. On a stable private copy, run this from the repository root.
+
+```sh
+node skills/talonic-reconcile/scripts/cli.mjs --next week-1
+```
+
+Only a pass returns a `previous` object containing the SHA-256 fingerprints of the two exports and roster just checked. Save that object privately with permission. For week 2, add the object as the value of `previous` in the new `controls.json`. Keep the fresh count, source, currency and period. Never copy the entire verdict into the controls.
+
+If all three files are identical to last week, expect `review` with reasons `previous` and `roster`. Check with the owner before proceeding. Keep the last accepted fingerprints until the next verified pass. If the roster is intentionally fixed, the owner can omit only its fingerprint. To repeat the same batch, use its original controls.
+
+Fingerprints detect identical bytes only. An old file can be reordered or saved again. They cannot establish freshness. Keep fingerprints and private paths out of shared logs. The GitHub action reads `previous` from controls and never emits fingerprints.
+
 ## Use your own files
 
 Put these four files in a private folder. Use a simple relative path such as `batch`. Run the following from the folder's parent, using the path to your copy of the checker.

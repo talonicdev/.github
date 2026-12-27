@@ -29,3 +29,11 @@ From the batch directory, run `node "/absolute/path/to/this/skill/scripts/cli.mj
 - Exit 1, missing output, or a status inconsistent with the exit code means no usable result. A missing input file, including the roster, gives `no_result` with `inputs`. Name the missing file. Discard any previous verdict.
 
 When the user needs evidence and may see the records, run the same command with `--locate` before the folder argument in a private local session. For review or incomplete results, `records` lists CSV data record positions per file, numbered from 1 after the header. Quoted newlines can span physical lines. File-level issues may have no positions. Inspect the indicated rows privately and cite the source and record number. The summary alone cannot tell you which record differs. Keep raw records out of logs. Rerun after corrections. No outcome authorizes a payment, posting, message or data change.
+
+## Hand off a recurring batch
+
+The checker keeps no history. Obtain a fresh cutoff, count and independent roster each time. Verify source times directly. Ask for the last accepted batch's file fingerprints when checking a new batch. Use them as the `previous` object inside the new `controls.json`, with keys `left`, `right` and `roster`. If unavailable, say that reuse was unchecked. Avoid changing the original files.
+
+Run `node "/absolute/path/to/this/skill/scripts/cli.mjs" --next .` privately from the batch folder. On a pass the output includes the current files' SHA-256 values as `previous` for the **next** batch. With permission, keep just that object in a private location outside the project. Preserve the previous accepted values on any other outcome. Never send these fingerprints to shared logs. To recheck the same batch, retain its original controls.
+
+A repeat may be legitimate. Investigate with the source owner. A reordered or resaved file may differ byte for byte while still being stale. For a permanent roster, omit only its fingerprint after confirming that policy with the owner.
