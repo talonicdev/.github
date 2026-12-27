@@ -1,1 +1,4 @@
 examples/net-prices/*.pdf binary
+
+actions/reconcile/vendor/check.mjs -text
+actions/reconcile/demo/* text eol=lf
