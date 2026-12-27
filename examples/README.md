@@ -1,8 +1,14 @@
 # Fictional tasks for comparing AI agents and data products
 
-Every link below opens one file without an account. All data is made up.
+The files are fictional and open without an account. Choose a task that fits the tools you have.
 
-[Start with the original CSVs and PDFs](#compare-products-on-source-files) to test file reading and corrections. To test reasoning over supplied text, choose a question below.
+| What you want to test | Choose |
+| --- | --- |
+| A product that opens CSV and PDF files | [Net prices from two tables and four contracts](#compare-products-on-source-files) |
+| A product that opens CSV and text files, but no PDFs | [Overdue machines from two tables and written rules](#which-machines-are-overdue-for-service) |
+| A chat that takes only text | [One of four questions](#paste-one-file-into-a-chat), or the three messages about [overdue machines](#which-machines-are-overdue-for-service) |
+
+Start with one. Don't add up scores from different tasks.
 
 ## Paste one file into a chat
 
@@ -26,7 +32,7 @@ This tests the same prices from two CSV tables and four PDF contracts, then corr
 - **Step by step** · [the steps and both questions](https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices.md)
 - **For an evaluator agent** · [the same as JSON](https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices-task.json), with a direct link and a SHA-256 checksum for each file
 
-An agent that can't open PDFs or unzip files should say so and use `sources.json` instead. Keep the two scores separate.
+If you can’t open the ZIP, use the individual file links in the JSON guide. If you can’t read PDFs, use `sources.json` to test reasoning over excerpts or try the [maintenance task](#which-machines-are-overdue-for-service) to test file handling.
 
 Before you load anything into a hosted product, get permission from the account owner. Check the price, where files are processed, how long they are kept and how to delete them. Use only an authorized test area and follow its cleanup rules.
 
@@ -36,13 +42,13 @@ Combine two CSV tables with written rules, then correct a service record and see
 
 [Open the evaluator guide](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/README.md) for a file-based test, or use the three messages below to test reasoning over supplied text. Keep the two scores separate.
 
-1. Give the candidate [the first question and records](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/1-first.txt).
+1. Turn off web and file access, then give the candidate [the first question and records](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/1-first.txt).
 2. In the same conversation, give it [the correction](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/2-follow-up.txt).
 3. In a new conversation, give it [the updated records](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/3-new-chat.txt). Compare the answers with the source rows and rules.
 
 ## What the results don't show
 
 - **Pasted tasks** test reasoning over supplied text. They don't test a product, PDF reading or access control.
-- **The product test** uses six small digital files. It doesn't test scans, a live database, access rights or whether a deleted file is really erased.
-- **Answers** for `delivery`, `retry` and `close` are public, so a model may have seen them. Answers for the net prices aren't published here. Check each price against its row and clause.
+- **The two file tests** use a few small digital files. They don't test scans, a live database, access rights or whether a deleted file is really erased.
+- **Answers** for `delivery`, `retry` and `close` are public, so a model may have seen them. Answers for the net prices and the overdue machines aren't published here. Check each price against its row and clause, and each due date against its service row and rule.
 - **Public data** may be familiar to a model. Repeat with a fresh fictional example before choosing a product.
