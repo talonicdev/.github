@@ -24,3 +24,27 @@ jobs:
           VERDICT: ${{ steps.compare.outputs.verdict }}
           REASONS: ${{ steps.compare.outputs.reasons }}
         run: test "$VERDICT" = checks_passed && test "$REASONS" = none
+      - name: Prepare an independent copy of the fictional batch
+        run: cp -R skills/talonic-reconcile/scripts/demo batch
+      - uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
+        id: reconcile
+        with:
+          folder: batch
+      - name: Confirm the pinned action accepts the original files
+        env:
+          VERDICT: ${{ steps.reconcile.outputs.verdict }}
+          REASONS: ${{ steps.reconcile.outputs.reasons }}
+        run: test "$VERDICT" = checks_passed && test "$REASONS" = none
+      - name: Substitute one job in both exports while preserving totals
+        run: sed -i 's/J-20/J-99/g' batch/left.csv batch/right.csv
+      - uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
+        id: changed
+        continue-on-error: true
+        with:
+          folder: batch
+      - name: Confirm the pinned action stops the substituted batch
+        env:
+          OUTCOME: ${{ steps.changed.outcome }}
+          VERDICT: ${{ steps.changed.outputs.verdict }}
+          REASONS: ${{ steps.changed.outputs.reasons }}
+        run: test "$OUTCOME" = failure && test "$VERDICT" = review && test "$REASONS" = roster

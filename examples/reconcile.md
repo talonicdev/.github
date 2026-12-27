@@ -14,6 +14,20 @@ node skills/talonic-reconcile/scripts/cli.mjs skills/talonic-reconcile/scripts/d
 
 Expect `{"verdict":"checks_passed","reasons":["none"]}` and exit 0. In a copy of the demo, replace J-20 with J-99 in both left.csv and right.csv. Leave roster.csv alone. The count and total still match, but the result is `{"verdict":"review","reasons":["roster"]}` and exit 2.
 
+## Add the check to an agent project
+
+Review the [skill and its scripts](https://github.com/talonicdev/.github/tree/c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058/skills/talonic-reconcile) before installing. The following optional install uses the [skills CLI](https://github.com/vercel-labs/skills) and downloads code from npm and GitHub. Run it at the project root. Choose a project copy and check the destination before confirming.
+
+```sh
+npx skills@1.12.2 add https://github.com/talonicdev/.github/tree/c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058/skills/talonic-reconcile --skill talonic-reconcile --agent codex --copy
+```
+
+For Claude Code, change `codex` to `claude-code`. Try the fictional files first. The check itself runs offline.
+
+> Use talonic-reconcile on its bundled demo. Make a private copy and change J-20 to J-99 in both exports only. Tell me why the result changed, cite the affected record numbers and leave the original files untouched.
+
+For a recurring job, save the instructions with your project. Keep the files private. Give the agent the location of each new batch and the authorized source for its roster. Ask it to verify the cutoff and obtain fresh controls each time. If either is unknown, have it ask for the missing information.
+
 ## Use your own files
 
 Put these four files in a private folder. Use a simple relative path such as `batch`. Run the following from the folder's parent, using the path to your copy of the checker.
@@ -43,14 +57,16 @@ For a private row-level investigation, the underlying [standalone checker](https
 
 ## Run in GitHub Actions
 
-Copy the entire [skill directory](../skills/talonic-reconcile) to `.github/actions/reconcile` in a trusted repository, including the vendor directory. After checkout, place the four inputs under `batch` in the workspace. A local action step looks like this.
+After checkout, place the four inputs under `batch` in the workspace. Review the pinned version and use this step in a trusted workflow.
 
 ```yaml
-- uses: ./.github/actions/reconcile
+- uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
   id: reconcile
   with:
     folder: batch
 ```
+
+For a local action, copy the entire [skill directory](../skills/talonic-reconcile) including the vendor directory to `.github/actions/reconcile` and use `uses: ./.github/actions/reconcile`.
 
 The step sets `verdict` and `reasons` and fails unless the verdict is `checks_passed`. Review the [working example](../.github/workflows/reconcile.yml) for a job using only fictional data. Use a trusted runner and only files the runner is authorized to read. A hosted runner receives your inputs. Keep confidential files out of public repositories. GitHub may show the folder argument and the outcome. Use a neutral name. The action uploads no artifacts and needs no credentials. Run locally if the outcome itself is sensitive.
 
