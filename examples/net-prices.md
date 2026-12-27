@@ -1,6 +1,8 @@
 # Compare AI data layers on price tables and PDF contracts
 
-**For the evaluator only.** Give the candidate the six original files and the first question. Withhold this guide, the replacement and the follow-up until the candidate has answered. Keep the candidate offline.
+**For the evaluator only.** Give the candidate the six original files and the first question. Withhold this guide, the replacement and the follow-up until the candidate has answered. Keep web search and browsing off for the candidate.
+
+Talonic sells a data product and wrote this exercise. It reports no results for any product. [See which answers pass and fail](https://talonic.com/docs/workflows/data-layer-for-ai-agents#net-prices).
 
 Inspect locally in an isolated folder. Use only these fictional files. Do not upload, connect an account or incur charges without permission. Check processing, retention and deletion terms before using any hosted service.
 

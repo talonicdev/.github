@@ -1,0 +1,1 @@
+Read the current files again and answer the same question for the same day. Compare with your earlier answer: what changed, if anything, and why? What still holds? Say so if you can't see your earlier answer.

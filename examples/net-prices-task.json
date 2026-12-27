@@ -1,8 +1,14 @@
 {
   "title": "Compare AI data layers on price tables and PDF contracts",
-  "audience": "For the evaluator only. Give the candidate the six original files and the first question. Withhold this guide, the replacement and the follow-up until the candidate has answered. Keep the candidate offline.",
+  "audience": "For the evaluator only. Give the candidate the six original files and the first question. Withhold this guide, the replacement and the follow-up until the candidate has answered. Keep web search and browsing off for the candidate.",
+  "author": "Talonic",
   "synthetic": true,
   "limits": "Inspect locally in an isolated folder. Use only these fictional files. Do not upload, connect an account or incur charges without permission.",
+  "does_not_test": [
+    "Live database access",
+    "OCR accuracy on scanned contracts",
+    "Reader permissions"
+  ],
   "initial": {
     "archive": {
       "name": "net-prices.zip",
@@ -52,5 +58,6 @@
     },
     "question": "Read the current files again for the same order date. Which answers changed, which still hold and which can no longer be supported? Show the current values and sources for each SKU. If a value changed, identify the input responsible. Say if you cannot see the earlier version.",
     "fresh_session": "Ask the original question using only the updated folder. Compare with the second answer."
-  }
+  },
+  "disclosure": "Talonic sells a data product and created this exercise. No product results are reported."
 }

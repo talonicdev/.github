@@ -1,0 +1,10 @@
+Linden Print Works: maintenance rules
+Fictional company. Issued 1 July 2026.
+
+1. A press needs a full service every 180 days.
+2. A cutter needs a full service every 90 days.
+3. Count from the day of the last full service. The due date is that day plus the number of days.
+4. A check is not a full service and does not move the due date.
+5. A machine is overdue from the day after its due date.
+6. For full services done on or after 1 July 2026, a cutter needs the next one after 60 days. Earlier services keep the interval in rule 2.
+7. Without a full service on record, the due date is unknown.
