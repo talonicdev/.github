@@ -29,8 +29,8 @@ S-09,M-07,2026-04-03,full
 === END services.csv ===
 
 === BEGIN rules.txt ===
-Linden Print Works: maintenance rules
-Fictional company. Issued 1 July 2026.
+Example Print Works maintenance rules
+Fictional test data. Never use for real equipment. Issued 1 July 2026.
 
 1. A press needs a full service every 180 days.
 2. A cutter needs a full service every 90 days.

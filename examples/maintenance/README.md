@@ -29,6 +29,7 @@ The dates are in a table and the intervals are in a text. Neither is enough alon
 4. Replace `services.csv` with the one in `correction/`. **Replace it, don't add a second file.** One record is different. If the product can't replace a file, remove the old one and load the new one, and note that. Wait until the product shows the new version.
 5. In the same conversation, send the text of `follow-up.md`. Save the reply.
 6. Ask `task.md` again in a new conversation. It should agree with step 5.
+7. Remove the test files and any temporary workspace you created for this exercise when authorized. Record any limits on cleanup.
 
 Don't help, correct or repeat the question. If a reply is unclear, note that. If a product refuses a file type or needs a setup step, note that too.
 
