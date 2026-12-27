@@ -16,10 +16,10 @@ Expect `{"verdict":"checks_passed","reasons":["none"]}` and exit 0. In a copy of
 
 ## Add the check to an agent project
 
-Review the [skill and its scripts](https://github.com/talonicdev/.github/tree/c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058/skills/talonic-reconcile) before installing. The following optional install uses the [skills CLI](https://github.com/vercel-labs/skills) and downloads code from npm and GitHub. Run it at the project root. Choose a project copy and check the destination before confirming.
+Review the [skill and its scripts](https://github.com/talonicdev/.github/tree/1f4439d1e0f13e0ecef3d1cac9e6812ea1b0a83d/skills/talonic-reconcile) before installing. The following optional install uses the [skills CLI](https://github.com/vercel-labs/skills) and downloads code from npm and GitHub. Run it at the project root. Choose a project copy and check the destination before confirming.
 
 ```sh
-npx skills@1.12.2 add https://github.com/talonicdev/.github/tree/c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058/skills/talonic-reconcile --skill talonic-reconcile --agent codex --copy
+npx skills@1.12.2 add https://github.com/talonicdev/.github/tree/1f4439d1e0f13e0ecef3d1cac9e6812ea1b0a83d/skills/talonic-reconcile --skill talonic-reconcile --agent codex --copy
 ```
 
 For Claude Code, change `codex` to `claude-code`. Try the fictional files first. The check itself runs offline.
@@ -32,7 +32,7 @@ Want to hand a check to another agent? [Try a project with saved Talonic table c
 
 ## Check for last week's files
 
-A month and a record count can match across two weeks. The checker has no stored history. Confirm the export times and roster cutoff at the source. On a stable private copy, run this from the repository root.
+A month and a record count can match across two weeks. The checker has no stored history. Confirm the export times and roster cutoff at the source. On a stable private copy, run this from the repository root. For a project install, replace `skills/` with `.agents/skills/` for Codex or `.claude/skills/` for Claude Code.
 
 ```sh
 node skills/talonic-reconcile/scripts/cli.mjs --next week-1
@@ -76,7 +76,7 @@ For a private row-level investigation, the underlying [standalone checker](https
 After checkout, place the four inputs under `batch` in the workspace. Review the pinned version and use this step in a trusted workflow.
 
 ```yaml
-- uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
+- uses: talonicdev/.github/skills/talonic-reconcile@1f4439d1e0f13e0ecef3d1cac9e6812ea1b0a83d
   id: reconcile
   with:
     folder: batch
