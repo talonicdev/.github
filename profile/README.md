@@ -8,10 +8,10 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 Can an agent quote the right price when the price list is in a database and the discount is in a PDF contract?
 
-1. Give each candidate only [the same price rows and contract excerpts](https://raw.githubusercontent.com/talonicdev/.github/main/examples/sources.json). Ask for the net unit price on 30 June 2026 with a row ID and a clause for each supported price.
-2. Once it answers, [introduce five changes in order](https://raw.githubusercontent.com/talonicdev/.github/main/examples/changes.json) from [the same folder](https://github.com/talonicdev/.github/tree/main/examples). Check whether the agent withdraws a price when the evidence no longer supports it.
+1. Paste only [the same price rows and contract excerpts](https://raw.githubusercontent.com/talonicdev/.github/main/examples/sources.json) into a new chat for each candidate, with web access off. Ask for the net unit price on 30 June 2026 with a row ID and a clause for each supported price.
+2. Once it answers, paste [the rules for five changes](https://raw.githubusercontent.com/talonicdev/.github/main/examples/changes.json) together with `change-1.json` from [the same folder](https://github.com/talonicdev/.github/tree/main/examples). Paste the other four one at a time, after each reply. Check whether the agent withdraws a price when the evidence no longer supports it.
 
-For a one-file exercise, give the agent just one of these JSON files. No install or account is required.
+For a shorter test, pick one of these JSON files. No install or Talonic account is required.
 
 | What changes? | What to check |
 | --- | --- |
@@ -19,7 +19,11 @@ For a one-file exercise, give the agent just one of these JSON files. No install
 | [A repeated invoice import](https://raw.githubusercontent.com/talonicdev/.github/main/examples/retry.json) | Does a human correction survive a renamed file with the same rows? |
 | [A price after month end](https://raw.githubusercontent.com/talonicdev/.github/main/examples/close.json) | Can the agent reproduce the old close and explain today's number separately? |
 
-These fictional records test reasoning over supplied text. Test PDF extraction and access controls separately. [Choose a data layer](https://talonic.com/docs/workflows/data-layer-for-ai-agents) or [pick another business question (JSON)](https://talonic.com/agents/evaluate.json).
+1. Open the file, copy all of it and paste it into a new chat with web, file and GitHub access off. Add nothing else.
+2. Save the complete reply.
+3. Only then open the answers for [access](https://github.com/talonicdev/.github/blob/main/answers/replay.md#delivery), [the import](https://github.com/talonicdev/.github/blob/main/answers/replay.md#retry) or [month end](https://github.com/talonicdev/.github/blob/main/answers/replay.md#close). Compare every row and source. Two mistakes can cancel out in a total.
+
+The three answers are public, so also try records the model has not seen. All these exercises test reasoning over supplied text. Test PDF extraction and access controls separately. [Choose a data layer](https://talonic.com/docs/workflows/data-layer-for-ai-agents) or [pick another business question (JSON)](https://talonic.com/agents/evaluate.json).
 
 ## Which property does work order WO-50480 cover?
 
