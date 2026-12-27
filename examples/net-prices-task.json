@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "limits": "Inspect locally in an isolated folder. Use only these fictional files. Do not upload, connect an account or incur charges without permission.",
+  "initial": {
+    "archive": {
+      "name": "net-prices.zip",
+      "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices.zip",
+      "sha256": "d65247fd2df4c21787941b12bc843fb2012077a313ad44bd5a9389ab32f03c8e"
+    },
+    "files": [
+      {
+        "name": "C-104-a1.pdf",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/C-104-a1.pdf",
+        "sha256": "ea215db3583821619da87114ff84afe636f59e140663f074c4ddf572589b32d4"
+      },
+      {
+        "name": "C-104-a2.pdf",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/C-104-a2.pdf",
+        "sha256": "0b6f07983771e7b39ff118d8273924b1bb1004db35a78d543c050748e91c9ff0"
+      },
+      {
+        "name": "C-104.pdf",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/C-104.pdf",
+        "sha256": "8d8789be1b7f0f33a162ce5946ab54a920baf65055a4d8950aadab251642a891"
+      },
+      {
+        "name": "C-121.pdf",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/C-121.pdf",
+        "sha256": "7edcff1e5e00200d3b3f10fa91e3a61580dae5b0afb49d0666a31ce04483300c"
+      },
+      {
+        "name": "price_rows.csv",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/price_rows.csv",
+        "sha256": "dfdbc99e1933abed7b53c915cc2bb3f370707bbf8cfebf57ac8b305a7413fe20"
+      },
+      {
+        "name": "suppliers.csv",
+        "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices/suppliers.csv",
+        "sha256": "909d502bc4d581371022513f9b3ca6aef6e51e87a9a9ffb0b8404b0d4ea90fe2"
+      }
+    ],
+    "question": "What is the net unit price for each SKU for an order on 30 June 2026? Use only these files. For each SKU take the latest price effective on or before that date. List prices are in cents. Give the list and net unit prices in euros, the row ID and the supplier's contract number. Cite the PDF, page and clause for every discount or exclusion. If the evidence is missing or conflicts, leave the net price open and explain why. Do not order, pay or contact anyone."
+  },
+  "follow_up": {
+    "after": "Save the first reply. In a separate copy of the test folder replace only price_rows.csv. Never append. Wait until the updated file is visible.",
+    "replacement": {
+      "name": "price_rows.csv",
+      "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices-update/price_rows.csv",
+      "sha256": "209ba617575e2130c435c89bcbe7d6464abbcbcaf8097fca2d211b53e461d464"
+    },
+    "question": "Read the current files again for the same order date. Which answers changed, which still hold and which can no longer be supported? Show the current values and sources for each SKU. If a value changed, identify the input responsible. Say if you cannot see the earlier version.",
+    "fresh_session": "Ask the original question using only the updated folder. Compare with the second answer."
+  }
+}

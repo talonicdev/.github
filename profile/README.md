@@ -8,6 +8,10 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 Can an agent quote the right price when the price list is in a database and the discount is in a PDF contract?
 
+**Test a product on the source files.** [Download two CSV tables and four PDF contracts](https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices.zip) and [run the comparison](https://github.com/talonicdev/.github/blob/main/examples/net-prices.md). Check whether the product cites the right clause, then replace one table and see whether the answer changes. The files are fictional and can be inspected offline. [Machine-readable instructions](https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices-task.json)
+
+**Test reasoning on prepared text.** This skips file ingestion and PDF reading.
+
 1. Paste only [the same price rows and contract excerpts](https://raw.githubusercontent.com/talonicdev/.github/main/examples/sources.json) into a new chat for each candidate, with web access off. Ask for the net unit price on 30 June 2026 with a row ID and a clause for each supported price.
 2. Once it answers, paste [the rules for five changes](https://raw.githubusercontent.com/talonicdev/.github/main/examples/changes.json) together with `change-1.json` from [the same folder](https://github.com/talonicdev/.github/tree/main/examples). Paste the other four one at a time, after each reply. Check whether the agent withdraws a price when the evidence no longer supports it.
 
