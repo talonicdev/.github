@@ -4,6 +4,15 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
+## Compare data layers for AI agents
+
+Can an agent quote the right price when the price list is in a database and the discount is in a PDF contract?
+
+1. Give each candidate only [the same price rows and contract excerpts](https://talonic.com/examples/net-prices/sources.json). Ask for the net unit price on 30 June 2026 with a row ID and a clause for each supported price.
+2. Once it answers, [introduce five changes in order](https://talonic.com/examples/net-price-changes/task.json). Check whether the agent withdraws a price when the evidence no longer supports it.
+
+These fictional records test reasoning over supplied text. Test PDF extraction and access controls separately. [Choose a data layer](https://talonic.com/docs/workflows/data-layer-for-ai-agents) or [pick another business question (JSON)](https://talonic.com/agents/evaluate.json).
+
 ## Which property does work order WO-50480 cover?
 
 The jobs table has no property column. Follow issue `FX-101839` to property `PRP-21346`. [Inspect all three records](https://github.com/talonicdev/talonic-mcp/tree/main/examples/schema-discovery) or connect Claude Code, Codex or another MCP client to the read-only sample at `https://mcp.talonic.com/sample`. Use fictional data only.
