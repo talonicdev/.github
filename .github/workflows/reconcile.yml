@@ -26,7 +26,7 @@ jobs:
         run: test "$VERDICT" = checks_passed && test "$REASONS" = none
       - name: Prepare an independent copy of the fictional batch
         run: cp -R skills/talonic-reconcile/scripts/demo batch
-      - uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
+      - uses: talonicdev/.github/skills/talonic-reconcile@1f4439d1e0f13e0ecef3d1cac9e6812ea1b0a83d
         id: reconcile
         with:
           folder: batch
@@ -37,7 +37,7 @@ jobs:
         run: test "$VERDICT" = checks_passed && test "$REASONS" = none
       - name: Substitute one job in both exports while preserving totals
         run: sed -i 's/J-20/J-99/g' batch/left.csv batch/right.csv
-      - uses: talonicdev/.github/skills/talonic-reconcile@c09eb63084b2ac8c0649c7dbbfdaba1fc6d1a058
+      - uses: talonicdev/.github/skills/talonic-reconcile@1f4439d1e0f13e0ecef3d1cac9e6812ea1b0a83d
         id: changed
         continue-on-error: true
         with:
