@@ -1,4 +1,6 @@
 {
+  "title": "Compare AI data layers on price tables and PDF contracts",
+  "audience": "For the evaluator only. Give the candidate the six original files and the first question. Withhold this guide, the replacement and the follow-up until the candidate has answered. Keep the candidate offline.",
   "synthetic": true,
   "limits": "Inspect locally in an isolated folder. Use only these fictional files. Do not upload, connect an account or incur charges without permission.",
   "initial": {
@@ -42,7 +44,7 @@
     "question": "What is the net unit price for each SKU for an order on 30 June 2026? Use only these files. For each SKU take the latest price effective on or before that date. List prices are in cents. Give the list and net unit prices in euros, the row ID and the supplier's contract number. Cite the PDF, page and clause for every discount or exclusion. If the evidence is missing or conflicts, leave the net price open and explain why. Do not order, pay or contact anyone."
   },
   "follow_up": {
-    "after": "Save the first reply. In a separate copy of the test folder replace only price_rows.csv. Never append. Wait until the updated file is visible.",
+    "after": "Save the first reply. Keep a copy of the test folder outside the candidate's access. In the folder it already uses, replace only price_rows.csv. Never append. Wait until the updated file is visible.",
     "replacement": {
       "name": "price_rows.csv",
       "url": "https://raw.githubusercontent.com/talonicdev/.github/main/examples/net-prices-update/price_rows.csv",
