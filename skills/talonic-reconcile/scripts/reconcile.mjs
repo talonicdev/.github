@@ -39,7 +39,36 @@ function category(code) {
   return 'other'
 }
 
-export function reconcile(workspace, folder) {
+// Only the explicit local CLI option may disclose record positions. Never return cell values.
+function positions(result) {
+  const index = { left: new Set(), right: new Set(), roster: new Set() }
+  function mark(side, value) {
+    const n = Number(value)
+    if (!Object.hasOwn(index, side) || !Number.isSafeInteger(n) || n < 1 || n > 2000) throw Error()
+    index[side].add(n)
+  }
+  for (const row of result.comparison.evidence) {
+    if (row.state === 'matched') continue
+    if (row.state === 'missing_key') mark(row.side, row.row_id)
+    else for (const side of ['left', 'right']) for (const id of row[side]) mark(side, id)
+  }
+  for (const side of ['left', 'right']) {
+    for (const row of result.roster[side].exceptions) {
+      if (row.state === 'missing_key') mark(row.file, row.record)
+      else {
+        for (const id of row.roster_records) mark('roster', id)
+        for (const id of row.export_records) mark(side, id)
+      }
+    }
+    for (const field of ['period', 'currency']) {
+      for (const row of result.files[side][field].exceptions ?? []) mark(side, row.record)
+    }
+  }
+  for (const row of result.roster.source.period.exceptions ?? []) mark('roster', row.record)
+  return Object.fromEntries(Object.entries(index).map(([name, ids]) => [name, [...ids].sort((a, b) => a - b)]))
+}
+
+export function reconcile(workspace, folder, locate = false) {
   let files
   try { files = inputs(workspace, folder) } catch { return none('inputs') }
   try {
@@ -56,7 +85,9 @@ export function reconcile(workspace, folder) {
       return { verdict: 'checks_passed', reasons: ['none'] }
     }
     if (child.status === 2 && issues.length && ['review', 'incomplete'].includes(result.status)) {
-      return { verdict: result.status, reasons: [...new Set(issues.map(category))].sort() }
+      const response = { verdict: result.status, reasons: [...new Set(issues.map(category))].sort() }
+      if (locate) response.records = positions(result)
+      return response
     }
     return none('contract')
   } catch {

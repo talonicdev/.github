@@ -1,5 +1,5 @@
 import { appendFileSync } from 'node:fs'
-import { reconcile } from './reconcile.mjs'
+import { reconcile } from './scripts/reconcile.mjs'
 
 // The runner supplies INPUT_FOLDER directly. Never interpolate input into a shell.
 const result = reconcile(process.env.GITHUB_WORKSPACE, process.env.INPUT_FOLDER)

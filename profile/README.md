@@ -4,6 +4,10 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
+## Do both exports leave out the same job?
+
+The amounts and row counts agree, but a job slipped out of both files. [Run Talonic’s reconciliation check](https://github.com/talonicdev/.github/blob/main/examples/reconcile.md) against an independent roster to catch substitutions, missing IDs and amount differences. Use the same check as an [agent skill](https://github.com/talonicdev/.github/tree/main/skills/talonic-reconcile), a local command or a GitHub Actions step. No Talonic account required.
+
 ## Compare data layers for AI agents
 
 Can an agent quote the right price when the price list is in a database and the discount is in a PDF contract? [See every task on one page](https://github.com/talonicdev/.github/blob/main/examples/README.md) or [read that page as plain text](https://raw.githubusercontent.com/talonicdev/.github/main/examples/README.md).

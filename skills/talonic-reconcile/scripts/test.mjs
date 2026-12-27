@@ -11,10 +11,10 @@ const output = join(root, 'outputs')
 const demo = join(here, 'demo')
 let count = 0
 
-function run(folder, verdict, reasons, mode = 'cli') {
+function run(folder, verdict, reasons, mode = 'cli', records) {
   writeFileSync(output, '')
   const action = mode === 'action'
-  const result = spawnSync(process.execPath, [join(here, mode + '.mjs'), ...(action ? [] : [folder])], {
+  const result = spawnSync(process.execPath, [join(here, action ? '..' : '.', mode + '.mjs'), ...(action ? [] : records ? ['--locate', folder] : [folder])], {
     cwd: root, encoding: 'utf8', timeout: 10000,
     env: { GITHUB_WORKSPACE: root, INPUT_FOLDER: folder, GITHUB_OUTPUT: output }
   })
@@ -22,7 +22,7 @@ function run(folder, verdict, reasons, mode = 'cli') {
   // Compare exact output, including logs, to prevent accidental exposure of cells or paths.
   assert.equal(result.status, code, folder + ': expected ' + verdict)
   assert.equal(result.stderr, '')
-  assert.equal(result.stdout, JSON.stringify({ verdict, reasons: reasons.split(',') }) + '\n')
+  assert.equal(result.stdout, JSON.stringify({ verdict, reasons: reasons.split(','), records }) + '\n')
   assert.equal(readFileSync(output, 'utf8'), action ? 'verdict=' + verdict + '\nreasons=' + reasons + '\n' : '')
   count++
 }
@@ -69,6 +69,15 @@ try {
   run(demo, 'no_result', 'inputs')
   symlinkSync(demo, join(root, 'link'), 'dir')
   run('link', 'no_result', 'inputs')
+  run('substitution', 'review', 'roster', 'cli', { left: [4], right: [1], roster: [4] })
+  run('one cent', 'review', 'rows', 'cli', { left: [4], right: [1], roster: [] })
+  variant('job 18', { 'right.csv': s => s.replace('12.25', '12.26') })
+  run('job 18', 'review', 'rows', 'cli', { left: [2], right: [3], roster: [] })
+  run('short', 'review', 'count,roster', 'cli', { left: [], right: [], roster: [4] })
+  run('currency', 'review', 'currency', 'cli', { left: [], right: [1], roster: [] })
+  run('period', 'review', 'roster', 'cli', { left: [], right: [], roster: [1] })
+  variant('blank id', { 'left.csv': s => s.replace('J-19', '') })
+  run('blank id', 'review', 'roster,rows', 'cli', { left: [3], right: [2], roster: [3] })
   console.log(count + ' checks passed')
 } finally {
   rmSync(root, { recursive: true, force: true })

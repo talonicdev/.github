@@ -2,7 +2,7 @@ name: Reconciliation example
 on:
   push:
     paths:
-      - 'actions/reconcile/**'
+      - 'skills/talonic-reconcile/**'
       - '.github/workflows/reconcile.yml'
 permissions:
   contents: read
@@ -14,11 +14,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: node actions/reconcile/test.mjs
-      - uses: ./actions/reconcile
+      - run: node skills/talonic-reconcile/scripts/test.mjs
+      - uses: ./skills/talonic-reconcile
         id: compare
         with:
-          folder: actions/reconcile/demo
+          folder: skills/talonic-reconcile/scripts/demo
       - name: Confirm the fictional example passed
         env:
           VERDICT: ${{ steps.compare.outputs.verdict }}
