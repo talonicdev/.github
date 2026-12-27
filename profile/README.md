@@ -52,7 +52,11 @@ The two fictional exports each total 170. Two invoices still disagree with their
 
 **Using a spreadsheet?** [Open the example in your browser](https://talonic.com/examples/weekly-approvals/talonic-csv.html#example) and select **Apply correction**. Only invoice B remains 15 below approval. No installation or account needed.
 
-For your own data, save each sheet as a comma-separated UTF-8 CSV with column names in the first row. [Check leading zeros, dates and decimals](https://talonic.com/docs/workflows/compare-csv-files#spreadsheet), then choose **My CSVs**. The checker compares one ID and an optional amount on your device. It skips other fields. Each file can have up to 2,000 records, 64 columns and 8 MiB.
+For your own data, save each sheet as a comma-separated UTF-8 CSV with column names in the first row. [Check leading zeros, dates and decimals](https://talonic.com/docs/workflows/compare-csv-files#spreadsheet). Each file can have up to 2,000 records, 64 columns and 8 MiB.
+
+1. Choose **My CSVs** and select both files.
+2. For each file, select the ID under **Match by** and the amount under **Amount**. The default **Keys only** skips amounts.
+3. Select **Compare files**. The checker compares the selected columns on your device.
 
 **Using a terminal?** In a new folder with Node.js 22, run the [example](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.mjs) without an API key.
 
