@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "sample",
+  "left": {
+    "table_id": "Maintenance/jobs",
+    "key": "IssueId"
+  },
+  "right": {
+    "table_id": "Maintenance/issues",
+    "key": "IssueId"
+  }
+}

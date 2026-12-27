@@ -4,6 +4,10 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
+## Can the next agent pick up the work?
+
+[Open a project with two reusable checks](https://github.com/talonicdev/.github/tree/main/examples/repeat). Ask one agent to match work orders to issues. In a fresh chat, ask another to review invoice amounts. Both work offline after setup. [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/main/examples/repeat.zip) and open it in a fresh directory. The project saves the questions and table mappings, so the next agent can run them again.
+
 ## Do both exports leave out the same job?
 
 The amounts and row counts agree, but a job slipped out of both files. [Run Talonic’s reconciliation check](https://github.com/talonicdev/.github/blob/main/examples/reconcile.md) against an independent roster to catch substitutions, missing IDs and amount differences. Use the same check as an [agent skill](https://github.com/talonicdev/.github/tree/main/skills/talonic-reconcile), a local command or a GitHub Actions step. No Talonic account required.

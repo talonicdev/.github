@@ -28,6 +28,8 @@ For Claude Code, change `codex` to `claude-code`. Try the fictional files first.
 
 For a recurring job, save the instructions with your project. Keep the files private. Give the agent the location of each new batch and the authorized source for its roster. Ask it to verify the cutoff and obtain fresh controls each time. If either is unknown, have it ask for the missing information.
 
+Want to hand a check to another agent? [Try a project with saved Talonic table comparisons](repeat/README.md). Those examples compare two tables. Keep using the separate roster here to detect shared omissions.
+
 ## Use your own files
 
 Put these four files in a private folder. Use a simple relative path such as `batch`. Run the following from the folder's parent, using the path to your copy of the checker.

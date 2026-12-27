@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scenario": "approvals",
+  "mode": "sample",
+  "left": {
+    "table_id": "Maintenance/jobs",
+    "key": "IssueId",
+    "amount": "InvoiceAmountNet"
+  },
+  "right": {
+    "table_id": "Maintenance/issues",
+    "key": "MaintenanceRef",
+    "amount": "ApprovedNet"
+  }
+}

@@ -4,6 +4,7 @@ The files are fictional and open without an account. Choose a task that fits the
 
 | What you want to test | Choose |
 | --- | --- |
+| A second agent has to rerun a check without the original chat | [Open a project with two saved Talonic checks](repeat/README.md) · [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/main/examples/repeat.zip) |
 | Two matching exports leave out the same job | [Check against an independent roster locally or in GitHub Actions](reconcile.md) |
 | A product that opens CSV and PDF files | [Net prices from two tables and four contracts](#compare-products-on-source-files) |
 | A product that opens CSV and text files, but no PDFs | [Overdue machines from two tables and written rules](#which-machines-are-overdue-for-service) |

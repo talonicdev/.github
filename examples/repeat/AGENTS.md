@@ -1,0 +1,1 @@
+For a job and issue ID comparison, follow checks/jobs/README.md. For invoice amounts versus approvals, follow checks/approvals/README.md. Run the requested check afresh. These examples are fictional. Use only the bundled sample recipes without workspace credentials. If the check cannot run, report that limitation and withhold the result.
