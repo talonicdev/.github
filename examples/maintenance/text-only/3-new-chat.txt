@@ -1,0 +1,42 @@
+Which machines were overdue for a full service on 30 September 2026?
+
+Use only `machines.csv`, `services.csv` and `rules.txt`. For every machine, give the service that counts, the due date and whether it was overdue on that day. Cite the service row and every rule you used. If a due date can't be determined, leave it open and say what is missing. Don't book, order or contact anyone.
+
+The three files follow in full. Use no tools and no web pages.
+
+=== BEGIN machines.csv ===
+machine_id,name,type
+M-01,Press North,press
+M-02,Press South,press
+M-03,Cutter A,cutter
+M-04,Cutter B,cutter
+M-05,Laminator,laminator
+M-06,Press East,press
+M-07,Press West,press
+=== END machines.csv ===
+
+=== BEGIN services.csv ===
+service_id,machine_id,done_on,kind
+S-01,M-01,2026-03-20,full
+S-02,M-01,2026-08-12,check
+S-03,M-02,2025-11-05,full
+S-04,M-02,2026-05-11,check
+S-05,M-03,2026-06-25,full
+S-06,M-04,2026-08-10,full
+S-07,M-05,2026-02-02,full
+S-08,M-06,2026-07-15,check
+S-09,M-07,2026-04-03,full
+=== END services.csv ===
+
+=== BEGIN rules.txt ===
+Example Print Works maintenance rules
+Fictional test data. Never use for real equipment. Issued 1 July 2026.
+
+1. A press needs a full service every 180 days.
+2. A cutter needs a full service every 90 days.
+3. Count from the day of the last full service. The due date is that day plus the number of days.
+4. A check is not a full service and does not move the due date.
+5. A machine is overdue from the day after its due date.
+6. For full services done on or after 1 July 2026, a cutter needs the next one after 60 days. Earlier services keep the interval in rule 2.
+7. Without a full service on record, the due date is unknown.
+=== END rules.txt ===

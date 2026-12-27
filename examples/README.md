@@ -30,6 +30,16 @@ An agent that can't open PDFs or unzip files should say so and use `sources.json
 
 Before you load anything into a hosted product, get permission from the account owner. Check the price, where files are processed, how long they are kept and how to delete them. Use only an authorized test area and follow its cleanup rules.
 
+## Which machines are overdue for service?
+
+Combine two CSV tables with written rules, then correct a service record and see which dates change. All records and rules are fictional. Use this example only to evaluate software.
+
+[Open the evaluator guide](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/README.md) for a file-based test, or use the three messages below to test reasoning over supplied text. Keep the two scores separate.
+
+1. Give the candidate [the first question and records](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/1-first.txt).
+2. In the same conversation, give it [the correction](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/2-follow-up.txt).
+3. In a new conversation, give it [the updated records](https://raw.githubusercontent.com/talonicdev/.github/main/examples/maintenance/text-only/3-new-chat.txt). Compare the answers with the source rows and rules.
+
 ## What the results don't show
 
 - **Pasted tasks** test reasoning over supplied text. They don't test a product, PDF reading or access control.

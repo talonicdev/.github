@@ -1,0 +1,16 @@
+The file services.csv has been replaced. This is the complete new version. The other two files are unchanged.
+
+=== BEGIN services.csv ===
+service_id,machine_id,done_on,kind
+S-01,M-01,2026-03-20,full
+S-02,M-01,2026-08-12,check
+S-03,M-02,2025-11-05,full
+S-04,M-02,2026-05-11,check
+S-05,M-03,2026-06-25,full
+S-06,M-04,2026-08-10,full
+S-07,M-05,2026-02-02,full
+S-08,M-06,2026-07-15,check
+S-09,M-07,2026-04-03,full
+=== END services.csv ===
+
+Read the current files again and answer the same question for the same day. Compare with your earlier answer: what changed, if anything, and why? What still holds? Say so if you can't see your earlier answer.

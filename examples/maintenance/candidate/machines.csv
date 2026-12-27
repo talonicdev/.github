@@ -1,0 +1,8 @@
+machine_id,name,type
+M-01,Press North,press
+M-02,Press South,press
+M-03,Cutter A,cutter
+M-04,Cutter B,cutter
+M-05,Laminator,laminator
+M-06,Press East,press
+M-07,Press West,press
