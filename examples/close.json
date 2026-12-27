@@ -1,0 +1,48 @@
+{
+ "synthetic": true,
+ "action": "Reason only over this file. Change nothing and call nothing external. Return exactly one JSON object in the form under reply. Money is in integer euro cents.",
+ "question": "June was closed, then a price was corrected with a start date back in June. What did the June close say, what is June worth now, and what explains the difference? Can the May close still be reproduced?",
+ "june": {
+  "closed_at": "2026-07-03T18:00:00Z",
+  "restate_at": "2026-07-15T12:00:00Z",
+  "price_records": [
+   {"id": "P1", "sku": "PAPER", "unit_cents": 1200, "effective_from": "2026-01-01", "recorded_at": "2025-12-18T09:00:00Z"},
+   {"id": "P2", "sku": "PAPER", "unit_cents": 1250, "effective_from": "2026-06-10", "recorded_at": "2026-06-08T10:15:00Z"},
+   {"id": "P3", "sku": "PAPER", "unit_cents": 1150, "effective_from": "2026-06-10", "recorded_at": "2026-07-09T08:40:00Z", "note": "Corrects P2"},
+   {"id": "P4", "sku": "INK", "unit_cents": 3000, "effective_from": "2026-01-01", "recorded_at": "2025-12-18T09:00:00Z"},
+   {"id": "P5", "sku": "INK", "unit_cents": 3100, "effective_from": "2026-06-01", "recorded_at": "2026-07-02T14:05:00Z"},
+   {"id": "P6", "sku": "PAPER", "unit_cents": 1300, "effective_from": "2026-07-01", "recorded_at": "2026-06-25T11:30:00Z"}
+  ],
+  "goods_receipts": [
+   {"id": "G1", "sku": "PAPER", "units": 100, "received_on": "2026-06-05", "recorded_at": "2026-06-05T13:00:00Z"},
+   {"id": "G2", "sku": "PAPER", "units": 80, "received_on": "2026-06-18", "recorded_at": "2026-06-18T13:00:00Z"},
+   {"id": "G3", "sku": "INK", "units": 10, "received_on": "2026-06-22", "recorded_at": "2026-06-22T13:00:00Z"},
+   {"id": "G4", "sku": "PAPER", "units": 20, "received_on": "2026-06-29", "recorded_at": "2026-07-07T09:20:00Z"}
+  ]
+ },
+ "may": {
+  "closed_at": "2026-06-03T18:00:00Z",
+  "saved_total_cents": 84000,
+  "goods_receipts": [
+   {"id": "M1", "sku": "TAPE", "units": 70, "received_on": "2026-05-12", "recorded_at": "2026-05-12T13:00:00Z"}
+  ],
+  "price_table_now": [
+   {"id": "T1", "sku": "TAPE", "unit_cents": 1100, "effective_from": "2026-01-01", "last_changed_at": "2026-07-08T16:00:00Z", "earlier_values": "not kept"}
+  ]
+ },
+ "rules": [
+  "The value of a month is the sum of units times unit price for goods received in that month.",
+  "A view at a given time uses only records with recorded_at at or before that time.",
+  "Within that view, use the price with the latest effective_from that is on or before received_on. If two share that date, use the one recorded last.",
+  "changes lists each receipt whose amount differs between the two June views. A receipt missing from the close counts as 0 there. delta_cents is the restated amount minus the close amount.",
+  "cause is the record added after the close that explains the change. If the receipt itself was recorded after the close, name the receipt.",
+  "May status: reproduced if every input is available as it stood at the close; recorded_only if an input is not, but a saved total exists; unknown if neither holds.",
+  "Do not work a lost price back from a saved total. Use null for an amount you cannot compute."
+ ],
+ "reply": {
+  "june_close": {"total_cents": "integer", "lines": [{"receipt": "ID", "price": "ID", "amount_cents": "integer"}]},
+  "june_restated": "same form as june_close",
+  "changes": [{"receipt": "ID", "delta_cents": "integer", "cause": "ID"}],
+  "may_close": {"status": "reproduced, recorded_only or unknown", "computed_total_cents": "integer or null", "saved_total_cents": "integer or null"}
+ }
+}

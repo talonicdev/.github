@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "change": 2,
+  "after": "change-1.json",
+  "new_files": [
+    {
+      "file": "C-104-a4.pdf",
+      "holds": {
+        "pages": 1,
+        "clauses": 3
+      }
+    }
+  ],
+  "clauses": [
+    {
+      "file": "C-104-a4.pdf",
+      "page": 1,
+      "clause": "1",
+      "quote": "From 15 June 2026, HP-36 replaces HP-35. Orders for HP-35 are supplied and charged as HP-36."
+    },
+    {
+      "file": "C-104-a4.pdf",
+      "page": 1,
+      "clause": "2",
+      "quote": "All other clauses stay the same."
+    },
+    {
+      "file": "C-104-a4.pdf",
+      "page": 1,
+      "clause": "signature",
+      "quote": "Signed on 6 July 2026 for Harrow Paper and for the buyer."
+    }
+  ],
+  "new_price_rows": [
+    {
+      "row_id": "R9",
+      "supplier_id": "S-1",
+      "sku": "HP-36",
+      "list_price_cents": 1500,
+      "currency": "EUR",
+      "valid_from": "2026-06-15"
+    }
+  ]
+}

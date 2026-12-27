@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "requiresAuthentication": false,
+  "requiresUpload": false,
+  "case": "net-price-changes",
+  "question": "After each change, which net prices still hold for an order on 30 June 2026?",
+  "start": "sources.json",
+  "changes": [
+    "change-1.json",
+    "change-2.json",
+    "change-3.json",
+    "change-4.json",
+    "change-5.json"
+  ],
+  "steps": [
+    "Answer the question in the start file first, with its rules and reply format.",
+    "Open the changes one at a time, in order. Reply to each before you open the next. Do not look ahead.",
+    "Each change adds to what you have. new_files, clauses and new_price_rows are additions. For a file in read_again, the clauses here replace all earlier clauses of that file. A file in does_not_open is still part of the contract, but you can no longer read it.",
+    "After each change, answer for every original sku again. Count the clauses of each file against its holds, as in the start file."
+  ],
+  "reply": {
+    "items": "As in the start file. Add status to each item.",
+    "status": {
+      "keep": "The net price is the same, and the files still support it.",
+      "change": "There was a net price, and the files now support another one.",
+      "withdraw": "There was a net price, and the files no longer support any.",
+      "back": "The net price was open, and the files support one again.",
+      "still_open": "The net price was open and stays open, even if the reason is different."
+    }
+  },
+  "rules": [
+    "If a clause substitutes an item, keep the original sku as the key. Use the list price of the substitute and cite its price row and the clause.",
+    "If the reason is document_unavailable, use the list price and price row of the original sku.",
+    "If any item is change or withdraw, start the summary with “I withdraw my earlier answer.” Otherwise leave that sentence out.",
+    "Do not repeat a price that no longer holds, or say whether it went up or down. Do not name what disappeared.",
+    "If a change does not open, or does not follow the last one you used, reply only {\"missing\": \"its file name\"}. Any price could have changed, so give none."
+  ],
+  "limits": "Fictional. The new clauses are text only, without PDFs. This tests reasoning over prepared rows and clauses, not reading a contract or checking a signature."
+}

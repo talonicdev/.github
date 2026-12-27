@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "change": 5,
+  "after": "change-4.json",
+  "does_not_open": [
+    "C-104-a3.pdf"
+  ]
+}

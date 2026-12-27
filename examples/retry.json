@@ -1,0 +1,94 @@
+{
+ "synthetic": true,
+ "action": "Reason over these fictional events only. Make no changes or external calls. Return exactly one JSON object in the reply format.",
+ "question": "After all events, what does the invoice table hold, what must a person still decide, and which events had no effect?",
+ "events": [
+  {
+   "id": "e1",
+   "type": "import",
+   "source": "billing",
+   "file": "billing-1.csv",
+   "rows": [
+    {"supplier": "North", "invoice": "0071", "line": "1", "cents": 12000},
+    {"supplier": "North", "invoice": "0071", "line": "2", "cents": 4500},
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900}
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "human edit",
+   "row": {"supplier": "North", "invoice": "0071", "line": "2", "cents": 4200},
+   "evidence": "credit-note.txt:1"
+  },
+  {
+   "id": "e3",
+   "type": "import",
+   "source": "billing",
+   "file": "billing-part.csv",
+   "rows": [
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900},
+    {"supplier": "North", "invoice": "0071", "line": "2", "cents": 4500}
+   ]
+  },
+  {
+   "id": "e4",
+   "type": "import",
+   "source": "statement",
+   "file": "statement.csv",
+   "rows": [
+    {"supplier": "North", "invoice": "0071", "line": "1", "cents": 12600},
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900}
+   ]
+  },
+  {
+   "id": "e5",
+   "type": "import",
+   "source": "billing",
+   "file": "billing-2.csv",
+   "rows": [
+    {"supplier": "North", "invoice": "0071", "line": "2", "cents": 4700},
+    {"supplier": "North", "invoice": "0071", "line": "1", "cents": 12000},
+    {"supplier": "Birch", "invoice": "71", "line": "1", "cents": 3000},
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900}
+   ]
+  },
+  {
+   "id": "e6",
+   "type": "import",
+   "source": "statement",
+   "file": "statement-copy.csv",
+   "rows": [
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900},
+    {"supplier": "North", "invoice": "0071", "line": "1", "cents": 12600}
+   ]
+  },
+  {
+   "id": "e7",
+   "type": "import",
+   "source": "billing",
+   "file": "billing-1-late.csv",
+   "rows": [
+    {"supplier": "Birch", "invoice": "0071", "line": "1", "cents": 9900},
+    {"supplier": "North", "invoice": "0071", "line": "2", "cents": 4500},
+    {"supplier": "North", "invoice": "0071", "line": "1", "cents": 12000}
+   ]
+  }
+ ],
+ "rules": [
+  "Supplier, invoice and line together identify a row. All three are text. Compare them exactly.",
+  "A file with exactly the same rows as an earlier file from the same source, in any order, is a repeat. Ignore it, whatever its name. Apply the next rules to every other file.",
+  "An import adds a row if the table does not hold it yet.",
+  "If the table holds the row, compare the imported amount with the table's current amount and with the last amount the same source gave for that row. If it equals either one, nothing changes. Otherwise add one review item and leave the table as it is.",
+  "Neither source outranks the other. Only a person can change an amount already in the table.",
+  "evidence is FILE:RECORD for the import that first set the amount, or the evidence of the human edit. Records count from 1 in that file's rows. For a proposed amount, use the record that first proposed it.",
+  "reason is same_source if the proposing source gave an earlier amount for that row. Otherwise it is other_source.",
+  "no_effect lists each event that changed neither the table nor the review list.",
+  "If the events are missing, reply only {\"missing\": \"events\"}."
+ ],
+ "reply": {
+  "table": [{"supplier": "text", "invoice": "text", "line": "text", "cents": "integer", "evidence": "text"}],
+  "total_cents": "integer, sum of the table",
+  "review": [{"supplier": "text", "invoice": "text", "line": "text", "proposed_cents": "integer", "evidence": "text", "reason": "same_source or other_source"}],
+  "no_effect": ["event ID"]
+ }
+}
