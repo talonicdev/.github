@@ -1,0 +1,29 @@
+name: Reversible local checks
+on:
+  push:
+    paths:
+      - 'examples/local-check/**'
+      - 'examples/local-check.zip'
+      - 'examples/check-evaluation/**'
+      - 'scripts/local_check_archive.py'
+      - '.github/workflows/local-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 -IB scripts/local_check_archive.py
+      - run: python3 -B -m unittest test_project test_portable test_compare test_discover test_trust test_connect test_handoff test_integration
+        working-directory: examples/local-check
+      - run: sh ci.sh
+        working-directory: examples/local-check
+      - run: python3 -B -m unittest test_measure
+        working-directory: examples/check-evaluation
