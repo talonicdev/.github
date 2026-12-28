@@ -7,7 +7,7 @@ import re
 import sqlite3
 import stat
 import tempfile
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 MAX_TABLES = 100
@@ -97,7 +97,7 @@ def export_sql(path, rows, columns, counts):
         raise FileExistsError(path)
     _no_sidecars(path)
     parent = os.path.dirname(path)
-    with tempfile.TemporaryDirectory(prefix=".portable-", dir=parent) as work:
+    with _staging(parent, ".portable-") as work:
         tmp = os.path.join(work, "export.db")
         os.close(os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
         with closing(sqlite3.connect(tmp, isolation_level=None)) as db:
@@ -112,12 +112,50 @@ def export_sql(path, rows, columns, counts):
             db.execute("COMMIT")
         if read_sql(tmp, columns, counts) != rows:
             raise ValueError("readback mismatch")
-        fd = os.open(parent, os.O_RDONLY)  # fail before publishing
+        _publish(tmp, path, parent)
+
+
+class PublicationUncertain(OSError):
+    """Inspect the destination and staging folder before any retry."""
+
+    def __init__(self):
+        super().__init__("Final state unknown. Check the destination and private staging folder.")
+
+
+@contextmanager
+def _staging(parent, prefix):
+    stage = tempfile.TemporaryDirectory(prefix=prefix, dir=parent)
+    try:
+        yield stage.name
+    finally:
         try:
-            os.link(tmp, path)  # atomic; fails if path exists, even as a symlink
+            stage.cleanup()
+        except OSError:
+            raise PublicationUncertain() from None
+
+
+def _publish(tmp, path, parent):
+    """Link one verified file in a private, cooperative directory."""
+    fd = os.open(parent, os.O_RDONLY)
+    try:
+        os.link(tmp, path)  # refuses to overwrite an existing destination
+        try:
             os.fsync(fd)
-        finally:
+        except BaseException:
+            try:
+                if not os.path.samestat(os.lstat(tmp), os.lstat(path)):
+                    raise PublicationUncertain()
+                os.unlink(path)
+                os.fsync(fd)
+            except OSError:
+                raise PublicationUncertain() from None
+            raise
+    finally:
+        # The read-only directory descriptor carries no pending writes.
+        try:
             os.close(fd)
+        except OSError:
+            pass
 
 
 def read_sql(path, columns, counts):

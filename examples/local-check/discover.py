@@ -4,7 +4,7 @@ import json
 import re
 
 TASKS = ('compare', 'persist', 'search', 'sample', 'readers')
-CAPABILITIES = ('kit', 'python', 'node', 'package', 'connected', 'approved_read')
+CAPABILITIES = ('kit', 'single_file', 'python', 'node', 'package', 'connected', 'approved_read')
 PIN = '@talonic/mcp@0.1.181'  # Change only after a new release is approved.
 
 # Every manifest value that can reach the output must match exactly.
@@ -105,9 +105,27 @@ def route(task, capabilities, manifest):
 
     if task == 'compare':
         if kit:
-            return _kit_demo(
-                'kit_compare', 'It does not check your files. For those, review compare.py '
-                'and test a match and a discrepancy.')
+            return _result(
+                'kit_compare',
+                'From the kit directory run:\n'
+                'python3 -IB compare.py ledger.csv invoice_id amount '
+                'payments.csv Reference Paid\n'
+                'Then use the same command with your two authorized CSV paths and their '
+                'exact ID and amount headers. Add it to your existing script and keep '
+                'that script.',
+                'The fictional files exit 1 with two findings. For your files, exit 0 '
+                'means agreement, 1 findings and 2 invalid input. Proceed only on 0.',
+                'Use --unit cents for integers only, --same CUR CCY for exact currency columns. Agreement does '
+                'not prove completeness. Output names IDs and files, so keep it private.')
+        if {'python', 'single_file'} <= have:
+            return _result(
+                'single_file_compare',
+                'Use the reviewed talonic_compare.py beside your script. Substitute authorized '
+                'file paths and header names in python3 -IB talonic_compare.py invoices.csv id total bank.csv ref paid. '
+                'Add --same currency ccy for exact currency columns and --unit cents for integer cents only.',
+                'Expect exit 1 for two offsetting errors and 0 after correcting both. Exit 2 stops the check.',
+                'IDs and amounts only by default. Keep printed IDs and paths private. '
+                'Confirm both inputs are distinct and independently complete.')
         if {'node', 'package'} <= have:
             return _result(
                 'package_compare',
@@ -117,15 +135,35 @@ def route(task, capabilities, manifest):
                 'Exit 0 and stdout import_ok, then a match and a discrepancy through '
                 'the real project caller.',
                 'Uses the installed ' + PIN + ' only. One-to-one text IDs.')
+        if 'python' in have:
+            return _result(
+                'native_compare',
+                'Use the project’s existing Python csv and decimal modules. Require two complete '
+                'independent exports and compare each unique text ID, amount and currency. Stop on '
+                'missing rows, blank fields, invalid amounts or duplicate IDs.',
+                'Detect two offsetting errors even when totals agree. Require agreement after both corrections.',
+                'No Talonic files assumed. To use a reviewed talonic_compare.py already in the '
+                'project, also declare single_file. See examples/compare-python.md.')
         return _blocked('Ask the owner for the reviewed kit with Python, or for approval '
                         'to install ' + PIN + ' with Node.js. Meanwhile, use a comparison '
                         'tool the project already has.')
 
     if task == 'persist':
         if kit:
-            return _kit_demo(
-                'kit_persist', 'For your own records, review project.py. One trusted '
-                'project, no multi-user permissions or cloud sync.')
+            return _result(
+                'kit_persist',
+                'From the kit directory run:\n'
+                'd=$(mktemp -d "${TMPDIR:-/tmp}/local-check.XXXXXXXX") && echo "$d" && '
+                'python3 -IB local.py refresh "$d/project" sources.json && '
+                'python3 -IB local.py baseline "$d/project" baseline.json && '
+                'python3 -IB once.py "$d/project"\n'
+                'To hand off, give the next agent the kit and the printed path with '
+                '/project added. It runs only: python3 -IB once.py ABSOLUTE_PROJECT_PATH',
+                'Exit 0 and PASS, both now and when the next agent runs once.py. Exit 4 '
+                'means different, 5 changed, 3 invalid. Stop on any nonzero exit.',
+                'Fictional files. For your own, copy and edit both JSON files outside the '
+                'kit and use a lasting owner-only directory, since temporary ones may be '
+                'removed. PASS covers imported data only and is not permission to publish.')
         return _blocked('Ask the owner for the reviewed kit with Python 3.10+. Meanwhile, '
                         'keep using the storage the project already has.')
 

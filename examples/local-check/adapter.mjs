@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 const CLIENT = fileURLToPath(new URL('./client.py', import.meta.url));
 const ACTIONS = new Map([
   ['status', ['READY']],
-  ['check', ['PASS', 'DIFFERENT', 'CHANGED']]
+  ['check', ['PASS', 'DIFFERENT', 'CHANGED']],
+  ['explain', ['PASS', 'DIFFERENT', 'CHANGED']]
 ]);
 const CODE = /^[A-Za-z][A-Za-z_]{0,39}$/;
 const MAX_OUT = 64 * 1024;
@@ -17,6 +18,23 @@ const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const hasKeys = (v, ...keys) => isObj(v) &&
   Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
 
+function validResult(value, action) {
+  if (action !== 'explain') {
+    return hasKeys(value, 'status') && ACTIONS.get(action).includes(value.status);
+  }
+  if (!hasKeys(value, 'status', 'current', 'changedSources', 'findings', 'changes')) return false;
+  const { status, current, changedSources, findings, changes } = value;
+  const count = v => Number.isSafeInteger(v) && v >= 0;
+  if (!ACTIONS.get(action).includes(status) || !count(findings) ||
+      !(changes === null || count(changes)) ||
+      current !== (findings === 0 ? 'MATCH' : 'DIFFERENT') ||
+      !Array.isArray(changedSources) || changedSources.length > 40 ||
+      new Set(changedSources).size !== changedSources.length ||
+      !changedSources.every(name => typeof name === 'string' && name.trim())) return false;
+  return status === 'CHANGED' ||
+    (!changedSources.length && !changes && status === (findings ? 'DIFFERENT' : 'PASS'));
+}
+
 function parseEnvelope(buffer, exitCode, action) {
   let v;
   try {
@@ -25,7 +43,7 @@ function parseEnvelope(buffer, exitCode, action) {
     v = null;
   }
   if (exitCode === 0 && hasKeys(v, 'ok', 'result') && v.ok === true &&
-      hasKeys(v.result, 'status') && ACTIONS.get(action).includes(v.result.status)) return v;
+      validResult(v.result, action)) return v;
   if (Number.isInteger(exitCode) && exitCode !== 0 &&
       hasKeys(v, 'ok', 'error') && v.ok === false &&
       hasKeys(v.error, 'code', 'recovery') &&
@@ -48,18 +66,21 @@ export async function call(project, request, python, options = {}) {
     }
   } catch { /* hostile object: rejected below */ }
   if (!ACTIONS.has(action)) {
-    return fail('invalid_request', 'Send exactly {"action":"status"} or {"action":"check"}.');
+    return fail('invalid_request', 'Send one action, status, check or explain.');
   }
   const input = JSON.stringify({ action });
-  let timeoutMs;
+  let timeoutMs, revision;
   try {
     if (!isObj(options)) throw new TypeError();
-    ({ timeoutMs = 10_000 } = options);
+    ({ timeoutMs = 10_000, revision } = options);
   } catch {
     return fail('invalid_options', 'Omit options or supply an object such as {timeoutMs: 10000}.');
   }
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT) {
     return fail('invalid_timeout', `Use an integer timeoutMs from 1 to ${MAX_TIMEOUT}.`);
+  }
+  if (revision !== undefined && (!Number.isSafeInteger(revision) || revision < 1)) {
+    return fail('invalid_revision', 'Supply a positive safe integer revision from the producer.');
   }
   if (typeof python !== 'string' || !isAbsolute(python)) {
     return fail('invalid_python', 'Supply the absolute path of a trusted Python 3.10+ executable.');
@@ -79,7 +100,9 @@ export async function call(project, request, python, options = {}) {
     const spawnError = () => fail('spawn_failed', 'Check that the Python path exists and is executable.');
     let child;
     try {
-      child = spawn(python, ['-IB', CLIENT, project], {
+      const argv = ['-IB', CLIENT, project];
+      if (revision !== undefined) argv.push('--revision', String(revision));
+      child = spawn(python, argv, {
         cwd: '/',
         env: { PATH: '/usr/bin:/bin', LANG: 'C.UTF-8' },
         stdio: ['pipe', 'pipe', 'ignore'],

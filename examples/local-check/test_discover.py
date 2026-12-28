@@ -20,6 +20,8 @@ class DiscoverTest(unittest.TestCase):
     def test_routes(self):
         for want, task, caps in (
                 ('kit_compare', 'compare', ('kit', 'python')),
+                ('native_compare', 'compare', ('python',)),
+                ('single_file_compare', 'compare', ('python','single_file')),
                 ('package_compare', 'compare', ('node', 'package')),
                 ('kit_persist', 'persist', ('kit', 'python')),
                 ('workspace_read', 'search', ('connected', 'approved_read')),
@@ -61,7 +63,7 @@ class DiscoverTest(unittest.TestCase):
 
     def test_kit_commands_run(self):
         for script, tasks, words in (
-                ('demo.py', ('compare', 'persist', 'sample'),
+                ('demo.py', ('sample',),
                  ('independent_sql_rows', '6', 'restore', 'PASS')),
                 ('trust.py', ('readers',), ('simulation_pass', 'release', 'blocked'))):
             for task in tasks:
@@ -72,6 +74,18 @@ class DiscoverTest(unittest.TestCase):
                 capture_output=True, text=True, timeout=60)
             for word in words:
                 self.assertIn(word, run.stdout, script + ': ' + run.stderr)
+
+    def test_real_compare_and_handoff(self):
+        opts = ['kit','python']
+        line = route('compare',opts,MANIFEST)['next'].splitlines()[1].split()
+        self.assertEqual(line, 'python3 -IB compare.py ledger.csv invoice_id amount payments.csv Reference Paid'.split())
+        run = subprocess.run([sys.executable,*line[1:]], cwd=Path(__file__).resolve().parent,
+                             capture_output=True,text=True,timeout=10)
+        self.assertEqual(run.returncode,1)
+        self.assertEqual(len(json.loads(run.stdout)['findings']),2)
+        step = route('persist',opts,MANIFEST)['next']
+        for command in ('local.py refresh','local.py baseline','once.py'):
+            self.assertIn(command,step)
 
     def test_install_is_only_a_request(self):
         out = route('compare', [], MANIFEST)

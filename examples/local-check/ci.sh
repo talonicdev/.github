@@ -38,6 +38,6 @@ printf '%s\n' 'Running workflows.py'
 python3 -IB "$root/workflows.py"
 
 printf '%s\n' 'Running test_adapter.mjs'
-node --test --test-concurrency=1 "$root/test_adapter.mjs"
+PYTHON=$(command -v python3) node --test --test-concurrency=1 "$root/test_adapter.mjs" "$root/test_recheck.mjs"
 
 printf '%s\n' 'All local checks passed'

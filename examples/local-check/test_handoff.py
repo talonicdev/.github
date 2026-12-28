@@ -81,6 +81,7 @@ class HandoffTest(unittest.TestCase):
         with open(self.path) as handle:
             text = handle.read()
         self.assertEqual(set(json.loads(text)), handoff.KEYS)
+        self.assertEqual(len(json.loads(text)['index']['bank']), 2)
         self.assertNotIn('40.00', text)
         os.chmod(self.path, 0o644)
         self.assertEqual(self.check(), 'INVALID')

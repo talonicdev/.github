@@ -3,7 +3,7 @@ import { call } from './adapter.mjs';
 /**
  * Build a framework-neutral tool that checks one trusted local project.
  *
- * The application supplies project and python as absolute paths. Never take
+ * The application supplies trusted paths and the required revision for verified batches. Never take
  * them from model input. The handler accepts no arguments and resolves to
  * { proceed, status }. Only PASS sets proceed to true. Any other status means
  * the caller must stop. No rows, paths or recovery text are returned.
@@ -14,10 +14,11 @@ import { call } from './adapter.mjs';
  *   const { proceed, status } = await tool.handler({})
  *   console.log(proceed ? 'match' : `stopped with ${status}`)
  */
-export function createCheckAction(project, python) {
+export function createCheckAction(project, python, revision = undefined) {
   return Object.freeze({
     name: 'talonic_check',
-    description: 'Check whether the configured local project matches its saved recipe. ' +
+    description: 'Only the last completed import is checked. Refresh first. ' +
+      'Check whether the configured local project matches its saved recipe. ' +
       'Takes no arguments and changes nothing. Continue only when proceed is true.',
     inputSchema: Object.freeze({
       type: 'object',
@@ -30,7 +31,7 @@ export function createCheckAction(project, python) {
             Reflect.ownKeys(args).length !== 0) {
           return { proceed: false, status: 'invalid_arguments' };
         }
-        const reply = await call(project, { action: 'check' }, python);
+        const reply = await call(project, { action: 'check' }, python, { revision });
         const status = reply.ok ? reply.result.status : reply.error.code;
         return { proceed: reply.ok && status === 'PASS', status };
       } catch {
