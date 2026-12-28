@@ -1,12 +1,14 @@
 """Check the downloadable sample project offline. Pass --build to refresh it."""
 import argparse
 import json
+import subprocess
+import sys
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1] / "examples"
 ARCHIVE = ROOT / "repeat.zip"
-FILES = ["AGENTS.md", "CLAUDE.md", "README.md"]
+FILES = ["AGENTS.md", "CLAUDE.md", "README.md", "run.mjs"]
 for task in ("jobs", "approvals"):
     FILES.extend([f"checks/{task}/README.md", f"checks/{task}/recipe.json"])
 
@@ -36,7 +38,7 @@ def main():
         if parsed != recipe(task) or raw != (json.dumps(parsed, indent=2) + "\n").encode():
             raise ValueError(f"Unexpected sample recipe or formatting in {name}")
         doc = files[f"repeat/checks/{task}/README.md"].decode()
-        if f"talonic-mcp --check {name}" not in doc:
+        if f"node run.mjs {task}" not in doc:
             raise ValueError(f"Missing command for {task}")
     if args.build:
         with ZipFile(ARCHIVE, "w") as archive:
@@ -52,7 +54,9 @@ def main():
             if (entry.external_attr >> 16 != 0o100644 or entry.file_size != len(data)
                     or archive.read(entry) != data):
                 raise ValueError(f"Rebuild {ARCHIVE.name} with --build")
-    print("Both sample recipes and all seven archived files verified.")
+    if not args.build:
+        subprocess.run([sys.executable, "-IB", str(Path(__file__).with_name("check_launcher.py"))], check=True)
+    print("Both sample recipes and all eight archived files verified.")
 
 
 if __name__ == "__main__":

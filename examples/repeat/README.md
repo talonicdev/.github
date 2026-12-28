@@ -6,14 +6,15 @@ This folder is a small standalone project for that exercise. It contains two Tal
 
 ## Give a new agent the project
 
-Copy this folder into a fresh private directory and open it as your project root. Use a clean shell without a Talonic workspace key. With Node.js 22 and npm, review and install the pinned CLI in that directory. Installation downloads code from npm. Both subsequent checks work offline.
+Copy this folder into a fresh private directory and open it as your project root. Use a clean shell without a Talonic workspace key. With Node.js 22 and npm, review the project and install the pinned CLI in that directory if authorized. Installation downloads code from npm. Both subsequent checks work offline.
 
 ```sh
-npm install --prefix . --ignore-scripts --no-save --package-lock=false @talonic/mcp@0.1.181
-export PATH="$PWD/node_modules/.bin:$PATH"
+npm install --prefix . --ignore-scripts --no-fund --no-audit --no-save --package-lock=false @talonic/mcp@0.1.181
 ```
 
-Open the agent from that shell or tell it where the installed CLI is. If the client does not read [AGENTS.md](AGENTS.md) or [CLAUDE.md](CLAUDE.md), give it that one-line project instruction. Try each question in a separate chat, with just this project and permission to run the local check.
+Open the project in another shell or client. Run `node run.mjs jobs` or `node run.mjs approvals` from the project root. From elsewhere, use the absolute path to `run.mjs`. The launcher locates the pinned local CLI relative to itself and starts it without workspace credentials. If the package is missing, it stops without trying to install anything.
+
+If the client does not read [AGENTS.md](AGENTS.md) or [CLAUDE.md](CLAUDE.md), give it that one-line project instruction. Try each question in a separate chat, with just this project and permission to run the local check.
 
 > Can we link every job to one issue? Cite one record on each side.
 
@@ -25,7 +26,7 @@ For a failed refresh, use a disposable copy. Change both `IssueId` fields in the
 
 ## Start with the hosted sample instead
 
-On the [public MCP sample](https://mcp.talonic.com/sample), call `talonic_reconcile_records` with these fictional arguments only.
+If public requests are allowed, call `talonic_reconcile_records` on the [public MCP sample](https://mcp.talonic.com/sample) with these fictional arguments only.
 
 ```json
 {
