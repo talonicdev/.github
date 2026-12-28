@@ -9,13 +9,13 @@ import portable
 import project
 
 
-def leave(root, path, *, expected, columns, counts):
+def leave(root, path, *, expected, columns, counts, revision=None):
     """Select named fields from the indicated snapshot into a new SQLite file."""
     root = Path(root).resolve()
     target = Path(path)
     if root in target.resolve().parents:
         raise ValueError('Choose a separate destination outside the project')
-    with project.reading(root) as (version, rows):
+    with project.reading(root, revision=revision) as (version, rows):
         if version != expected:
             raise project.Stale('Recheck the source revision before export')
         selected = {t: [{k: row[k] for k in cols} for row in rows[t]]

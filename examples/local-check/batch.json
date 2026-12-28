@@ -1,0 +1,15 @@
+{
+  "revision": 7,
+  "sources": {
+    "ledger": {
+      "csv": "ledger.csv",
+      "key": "invoice_id",
+      "sha256": "ec9ed83743068b6f05c1c288c1800be8bab7c69c42e63ecb05ab800b3f3a7ac2"
+    },
+    "payments": {
+      "csv": "payments_corrected.csv",
+      "key": "Reference",
+      "sha256": "c58e16acb9e8014982d5e8a1a66559fd6dcec57f45fed0b4767799a8e93d99b5"
+    }
+  }
+}

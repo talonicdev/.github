@@ -10,6 +10,8 @@ import sys
 from decimal import Decimal
 
 MAX_BYTES = 50_000_000  # per CSV file
+MAX_SAME = 8  # extra text field pairs
+CENTS = re.compile('[+-]?[0-9]+')
 AMOUNT = re.compile('[+-]?[0-9]+([.][0-9]{1,2})?')
 
 
@@ -32,24 +34,52 @@ def _side(rows, config, name):
     return source, id_field, amount_field, table
 
 
-def _amount(value):
-    if isinstance(value, str) and AMOUNT.fullmatch(value):
+def _amount(value, pattern):
+    if isinstance(value, str) and pattern.fullmatch(value):
         return Decimal(value)
     return None
 
 
+def _same(pairs, sides):
+    '''Return validated extra text fields as (left names, right names).'''
+    if not isinstance(pairs, (list, tuple)) or not 1 <= len(pairs) <= MAX_SAME:
+        raise ValueError(f'same: need 1 to {MAX_SAME} field pairs')
+    for pair in pairs:
+        if (not isinstance(pair, (list, tuple)) or len(pair) != 2
+                or not all(isinstance(s, str) and s for s in pair)):
+            raise ValueError('same: each pair needs [left_field, right_field]')
+    fields = tuple(zip(*pairs))
+    for (_, id_field, amount_field, table), names in zip(sides, fields):
+        if len({id_field, amount_field, *names}) != len(names) + 2:
+            raise ValueError('same: field repeated or already id or amount')
+        for field in names:
+            if not any(field in row for row in table):
+                raise ValueError(f'same: no record has field {field!r}')
+    return fields
+
+
 def reconcile(rows, config):
-    '''Return findings; raise ValueError for unusable config or tables.'''
+    '''Return findings; raise ValueError for unusable config or tables.
+
+    Optional config['unit']='cents' requires signed integer strings on both sides.
+    Optional config['same'] lists [left_field, right_field] pairs compared as
+    exact text. A difference is 'changed'; a blank or absent value is 'invalid'.
+    '''
     if not isinstance(rows, dict) or not isinstance(config, dict):
         raise ValueError('rows and config must be dicts')
-    if set(config) != {'left', 'right'}:
-        raise ValueError('config needs exactly left and right')
+    if set(config) - {'same', 'unit'} != {'left', 'right'}:
+        raise ValueError('config needs left and right, optionally same and unit')
+    unit = config.get('unit', 'decimal')
+    if unit not in ('decimal', 'cents'):
+        raise ValueError('unit must be decimal or cents')
+    pattern = CENTS if unit == 'cents' else AMOUNT
     sides = [_side(rows, config, name) for name in ('left', 'right')]
     if sides[0][0] == sides[1][0]:
         raise ValueError('left and right must be different sources')
+    fields = _same(config['same'], sides) if 'same' in config else ((), ())
 
     findings = []
-    groups = {}  # id -> ([(record, amount)], [(record, amount)])
+    groups = {}  # id -> two lists of (record, (amount, *texts) or None)
     for index, (source, id_field, amount_field, table) in enumerate(sides):
         for record, row in enumerate(table, 1):
             key = row.get(id_field)
@@ -60,7 +90,11 @@ def reconcile(rows, config):
                     'evidence': [{'source': source, 'record': record}]})
                 continue
             pair = groups.setdefault(key, ([], []))
-            pair[index].append((record, _amount(row.get(amount_field))))
+            amount = _amount(row.get(amount_field), pattern)
+            texts = [row.get(field) for field in fields[index]]
+            valid = amount is not None and all(
+                isinstance(text, str) and text.strip() for text in texts)
+            pair[index].append((record, (amount, *texts) if valid else None))
 
     for key, pair in groups.items():
         left, right = pair
@@ -69,7 +103,7 @@ def reconcile(rows, config):
             kinds.append('duplicate')
         if not left or not right:
             kinds.append('missing')
-        if any(amount is None for _, amount in left + right):
+        if any(value is None for _, value in left + right):
             kinds.append('invalid')
         if not kinds and left[0][1] != right[0][1]:
             kinds.append('changed')
@@ -117,6 +151,11 @@ def main(argv=None):
     for name in ('left', 'left_id', 'left_amount',
                  'right', 'right_id', 'right_amount'):
         parser.add_argument(name)
+    parser.add_argument('--same', nargs=2, action='append',
+                        metavar=('LEFT', 'RIGHT'),
+                        help=f'also compare as exact text, up to {MAX_SAME}')
+    parser.add_argument('--unit', choices=['decimal', 'cents'], default='decimal',
+                        help='Use cents for signed integers only. No scaling or conversion.')
     a = parser.parse_args(argv)
     try:
         if os.path.samefile(a.left, a.right):
@@ -124,7 +163,8 @@ def main(argv=None):
         result = reconcile(
             {path: read_csv(path) for path in (a.left, a.right)},
             {'left': [a.left, a.left_id, a.left_amount],
-             'right': [a.right, a.right_id, a.right_amount]})
+             'right': [a.right, a.right_id, a.right_amount],
+             'unit': a.unit, **({'same': a.same} if a.same else {})})
     except (OSError, ValueError, csv.Error) as error:
         print(f'error: {error}', file=sys.stderr)
         return 2

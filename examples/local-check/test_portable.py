@@ -110,6 +110,19 @@ class PortableTest(unittest.TestCase):
             export_sql(self.path, rows, cols, counts)
             self.assertEqual(read_sql(self.path, cols, counts), rows)
 
+    def test_durable_remove_after_publication_error(self):
+        with mock.patch('os.fsync', side_effect=[OSError(), None]) as sync:
+            with self.assertRaises(OSError):
+                self.export()
+        self.assertEqual(sync.call_count, 2)
+        self.assertFalse(self.path.exists())
+
+    def test_reports_failed_rollback_sync(self):
+        with mock.patch('os.fsync', side_effect=OSError()):
+            with self.assertRaises(portable.PublicationUncertain):
+                self.export()
+        self.assertFalse(self.path.exists())
+
     def test_sidecar_rejected(self):
         Path(str(self.path) + "-wal").write_bytes(b"x")
         with self.assertRaises(ValueError):

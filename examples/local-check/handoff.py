@@ -11,9 +11,10 @@ import signal
 import stat
 import sys
 
-from compare import reconcile
+from compare import reconcile, MAX_SAME
+import delta
 
-MAX_RECIPE = 64 * 1024
+MAX_RECIPE = 8 * 1024 * 1024  # about 72 bytes of index per record at MAX_ROWS
 MAX_INPUT = 64 * 1024 * 1024
 MAX_ROWS = 100_000
 MAX_SOURCES = 20
@@ -21,7 +22,8 @@ MAX_FIELDS = 200
 MAX_TEXT = 10_000
 TIMEOUT = 60
 CODES = {'PASS': 0, 'INVALID': 3, 'DIFFERENT': 4, 'CHANGED': 5}
-KEYS = {'question', 'config', 'version', 'fingerprints', 'seal'}
+LEGACY_KEYS = {'question', 'config', 'version', 'fingerprints', 'seal'}
+KEYS = LEGACY_KEYS | {'index'}
 
 
 def _text(value, name):
@@ -31,7 +33,7 @@ def _text(value, name):
 
 
 def _config(config):
-    if not isinstance(config, dict) or set(config) != {'left', 'right'}:
+    if not isinstance(config, dict) or set(config) - {'same', 'unit'} != {'left', 'right'}:
         raise ValueError('config needs exactly left and right')
     clean = {}
     for side in ('left', 'right'):
@@ -41,7 +43,26 @@ def _config(config):
         clean[side] = [_text(part, side) for part in spec]
     if clean['left'][0] == clean['right'][0]:
         raise ValueError('left and right must be distinct sources')
+    if 'unit' in config:
+        clean['unit'] = _text(config['unit'], 'unit')
+    if 'same' in config:
+        pairs = config['same']
+        if not isinstance(pairs, (tuple, list)) or not 1 <= len(pairs) <= MAX_SAME:
+            raise ValueError('invalid exact fields')
+        clean['same'] = []
+        for pair in pairs:
+            if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+                raise ValueError('invalid pair')
+            clean['same'].append([_text(f, 'field') for f in pair])
     return clean
+
+
+def _index(rows, config):
+    '''Index validated rows, or None if blank or duplicate IDs prevent it.'''
+    try:
+        return delta.index(rows, {side: config[side] for side in ('left', 'right')})
+    except ValueError:
+        return None
 
 
 def _digest(value):
@@ -71,7 +92,9 @@ def _fingerprints(rows, config):
                 size += len(key) + len(value or '')
                 if len(value or '') > MAX_TEXT or size > MAX_INPUT:
                     raise ValueError('input too large')
-    for source, *fields in config.values():
+    for i, side in enumerate(('left', 'right')):
+        source, *fields = config[side]
+        fields.extend(pair[i] for pair in config.get('same', []))
         if source not in rows:
             raise ValueError('missing source')
         if not rows[source]:
@@ -81,13 +104,15 @@ def _fingerprints(rows, config):
     return {source: _digest(records) for source, records in rows.items()}
 
 
-def _agrees(rows, config):
+def _evaluate(rows, config):
     '''Run reconcile; raise if it refuses the input or breaks its contract.'''
     result = reconcile(rows, config)
     ok, findings = result['ok'], result['findings']
     if type(ok) is not bool or not isinstance(findings, list):
         raise ValueError('invalid reconcile result')
-    return ok and not findings
+    if ok != (not findings):
+        raise ValueError('inconsistent reconciliation')
+    return findings
 
 
 def save(path, question, config, version, rows):
@@ -99,9 +124,12 @@ def save(path, question, config, version, rows):
         'version': _text(version, 'version'),
         'fingerprints': _fingerprints(rows, config),
     }
-    _agrees(rows, config)  # must be checkable; a DIFFERENT baseline is allowed
+    _evaluate(rows, config)  # a DIFFERENT baseline is allowed
+    index = _index(rows, config)
+    if index is not None:
+        recipe['index'] = index
     recipe['seal'] = _digest(recipe)
-    data = json.dumps(recipe, indent=1).encode('ascii')
+    data = json.dumps(recipe, separators=(',', ':')).encode('ascii')
     if len(data) > MAX_RECIPE:
         raise ValueError('recipe too large')
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -137,23 +165,52 @@ def _load(path, limit, private):
     return json.loads(data, object_pairs_hook=_unique)
 
 
+def explain(path, version, rows):
+    """Report one stable snapshot. Changes cover the two configured sources.
+
+    Old recipes, and blank or duplicate IDs on either side, support status and
+    source-level detection only. Then changes and positions are None, which
+    means unknown, never zero. No result or old row is replayed.
+    """
+    recipe = _load(path, MAX_RECIPE, True)
+    if not isinstance(recipe, dict) or set(recipe) not in (LEGACY_KEYS, KEYS):
+        raise ValueError('invalid recipe')
+    if recipe.pop('seal') != _digest(recipe):
+        raise ValueError('invalid seal')
+    _text(recipe['question'], 'question')
+    _text(recipe['version'], 'version')
+    _text(version, 'version')
+    config = _config(recipe['config'])
+    current = _fingerprints(rows, config)
+    findings = _evaluate(rows, config)
+    old = recipe['fingerprints']
+    changed = sorted(name for name in set(old) | set(current)
+                     if old.get(name) != current.get(name))
+    stale = version != recipe['version'] or bool(changed)
+    diff = None
+    if 'index' in recipe:
+        now = _index(rows, config)
+        # Validate the stored index even when the current rows have none.
+        diff = delta.changes(recipe['index'], now or recipe['index'])
+        if now is None:
+            diff = None
+        if not stale and (diff is None or diff['total']):
+            raise ValueError('inconsistent index')
+    return {
+        'status': 'CHANGED' if stale else 'DIFFERENT' if findings else 'PASS',
+        'current': 'DIFFERENT' if findings else 'MATCH',
+        'changedSources': changed,
+        'findings': len(findings),
+        'changes': diff['total'] if diff is not None else None,
+        'positions': diff['changes'] if diff is not None else None,
+        'evidence': [{'kind': f['kind'], 'records': f['evidence']} for f in findings[:20]],
+    }
+
+
 def check(path, version, rows):
-    '''Recompute from supplied rows. Never writes or updates a baseline.'''
+    """Only an unchanged match passes. Never write a fresh baseline here."""
     try:
-        recipe = _load(path, MAX_RECIPE, True)
-        if not isinstance(recipe, dict) or set(recipe) != KEYS:
-            return 'INVALID'
-        if recipe.pop('seal') != _digest(recipe):
-            return 'INVALID'
-        _text(recipe['question'], 'question')
-        _text(recipe['version'], 'version')
-        _text(version, 'version')
-        config = _config(recipe['config'])
-        current = _fingerprints(rows, config)
-        agrees = _agrees(rows, config)
-        if version != recipe['version'] or current != recipe['fingerprints']:
-            return 'CHANGED'
-        return 'PASS' if agrees else 'DIFFERENT'
+        return explain(path, version, rows)['status']
     except Exception:
         return 'INVALID'
 

@@ -10,11 +10,11 @@ source = (examples / 'local-check/compare.py').read_bytes()
 guide = (examples / 'compare-python.md').read_text(encoding='utf-8')
 if hashlib.sha256(source).hexdigest() not in guide:
     sys.exit('Check the single-file source revision and digest')
-demo, usage = [part.split('```')[0] for part in guide.split('```python\n')[1:]]
+demo, cents, usage = [part.split('```')[0] for part in guide.split('```python\n')[1:]]
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
     (root / 'talonic_compare.py').write_bytes(source)
-    (root / 'example.py').write_text(demo + usage + """
+    (root / 'example.py').write_text(demo + cents + usage + """
 if not check('invoices.csv', 'bank.csv')['ok']:
     raise SystemExit('Expected matching files')
 """)
