@@ -4,6 +4,8 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
+**Need to check two CSVs and keep a plain SQL copy?** [Run the local Python example](https://github.com/talonicdev/.github/tree/main/examples/local-check) or [download the ZIP](https://raw.githubusercontent.com/talonicdev/.github/main/examples/local-check.zip). Run `python3 -IB demo.py` in the extracted folder. It catches two offsetting errors, blocks a failed refresh and reads six rows back from SQLite. No account, upload or package install. Check the ZIP against SHA-256 `05bcf19eca9d383e5d087292028360e6914dde9617cc1857d7db8eb97ef6ba44` before extracting.
+
 **Building an app before connecting a workspace?** [Trace a work order offline with Node.js](https://github.com/talonicdev/talonic-mcp/blob/main/examples/schema-discovery/README.md#trace-a-work-order-offline), [add a recurring CSV check](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.md#add-a-check-to-an-existing-project) or [embed an experimental local Python store](https://github.com/talonicdev/.github/tree/main/examples/local-store). The [machine-readable setup guide](https://talonic.com/agents/implement.json) lists requirements, file hashes and expected results.
 
 ## Can the next agent pick up the work?

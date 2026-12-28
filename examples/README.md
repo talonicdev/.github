@@ -4,6 +4,7 @@ The files are fictional and open without an account. Choose a task that fits the
 
 | What you want to test | Choose |
 | --- | --- |
+| Two CSVs agree in total but differ by row. Keep a plain SQLite copy | [Check, rerun and export selected fields in Python](local-check/README.md) · [Evaluation method](check-evaluation/README.md) |
 | A coding agent needs a cited answer before installing a package | [Trace a work order offline from a Node.js checkout](https://github.com/talonicdev/talonic-mcp/blob/main/examples/schema-discovery/README.md#trace-a-work-order-offline) |
 | A JavaScript project needs a recurring comparison of two CSV exports | [Generate a check and tests for the project](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.md#add-a-check-to-an-existing-project) |
 | A Python app needs local records, exact links and stale evidence detection | [Embed a single Python module using SQLite](local-store/README.md) |

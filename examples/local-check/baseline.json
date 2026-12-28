@@ -1,0 +1,1 @@
+{"question":"Does each amount agree?","config":{"left":["ledger","invoice_id","amount"],"right":["payments","Reference","Paid"]}}
