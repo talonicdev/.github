@@ -2,6 +2,8 @@ name: Reversible local checks
 on:
   push:
     paths:
+      - 'examples/compare-python.md'
+      - 'scripts/check_comparison_guide.py'
       - 'examples/local-check/**'
       - 'examples/local-check.zip'
       - 'examples/check-evaluation/**'
@@ -21,6 +23,7 @@ jobs:
         with:
           node-version: 22
       - run: python3 -IB scripts/local_check_archive.py
+      - run: python3 -IB scripts/check_comparison_guide.py
       - run: python3 -B -m unittest test_project test_portable test_compare test_discover test_trust test_connect test_handoff test_integration
         working-directory: examples/local-check
       - run: sh ci.sh
