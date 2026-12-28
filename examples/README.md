@@ -4,12 +4,16 @@ The files are fictional and open without an account. Choose a task that fits the
 
 | What you want to test | Choose |
 | --- | --- |
+| A coding agent needs a cited answer before installing a package | [Trace a work order offline from a Node.js checkout](https://github.com/talonicdev/talonic-mcp/blob/main/examples/schema-discovery/README.md#trace-a-work-order-offline) |
+| A JavaScript project needs a recurring comparison of two CSV exports | [Generate a check and tests for the project](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.md#add-a-check-to-an-existing-project) |
 | A Python app needs local records, exact links and stale evidence detection | [Embed a single Python module using SQLite](local-store/README.md) |
-| A second agent has to rerun a check without the original chat | [Open a project with two saved Talonic checks](repeat/README.md) · [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/main/examples/repeat.zip) |
+| A second agent has to rerun a check without the original chat | [Open a project with two saved Talonic checks](repeat/README.md) · [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/4543f031b3eb21b05619facdc6357bd951166043/examples/repeat.zip) |
 | Two matching exports leave out the same job | [Check against an independent roster locally or in GitHub Actions](reconcile.md) |
 | A product that opens CSV and PDF files | [Net prices from two tables and four contracts](#compare-products-on-source-files) |
 | A product that opens CSV and text files, but no PDFs | [Overdue machines from two tables and written rules](#which-machines-are-overdue-for-service) |
 | A chat that takes only text | [One of four questions](#paste-one-file-into-a-chat), or the three messages about [overdue machines](#which-machines-are-overdue-for-service) |
+
+The two-check project ZIP has SHA-256 `713d516991fe4c7c203bfce4772317d138d3bbe9546f5c338c89150e870d91bf`. Check it before opening the archive.
 
 Start with one. Don't add up scores from different tasks.
 
