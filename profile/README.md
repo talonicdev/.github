@@ -4,11 +4,16 @@ Talonic lets AI agents query business records across tables, documents and apps.
 
 **[Try a work order in your browser](https://talonic.com/agents)** · [MCP server](https://github.com/talonicdev/talonic-mcp) · [Node.js and TypeScript](https://github.com/talonicdev/talonic-node) · [Python](https://github.com/talonicdev/talonic-python)
 
-**Building an app before connecting a workspace?** Try the [experimental local Python store](https://github.com/talonicdev/.github/tree/main/examples/local-store). Follow IDs across sources, keep a record of where an answer came from and check it again after a correction. The example uses SQLite and no external packages.
+**Building an app before connecting a workspace?** [Trace a work order offline with Node.js](https://github.com/talonicdev/talonic-mcp/blob/main/examples/schema-discovery/README.md#trace-a-work-order-offline), [add a recurring CSV check](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.md#add-a-check-to-an-existing-project) or [embed an experimental local Python store](https://github.com/talonicdev/.github/tree/main/examples/local-store). The [machine-readable setup guide](https://talonic.com/agents/implement.json) lists requirements, file hashes and expected results.
 
 ## Can the next agent pick up the work?
 
-[Open a project with two reusable checks](https://github.com/talonicdev/.github/tree/main/examples/repeat). Ask one agent to match work orders to issues. In a fresh chat, ask another to review invoice amounts. Both work offline after setup. [Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/main/examples/repeat.zip) and open it in a fresh directory. The project saves the questions and table mappings, so the next agent can run them again.
+[Download the two-check project](https://raw.githubusercontent.com/talonicdev/.github/4543f031b3eb21b05619facdc6357bd951166043/examples/repeat.zip) and follow [the setup instructions](https://github.com/talonicdev/.github/tree/main/examples/repeat) in a fresh directory. After one authorized installation, both checks run offline from the project root.
+
+- Ask one agent to match work orders to issues with `node run.mjs jobs`.
+- In a new chat, ask another agent to review invoice amounts with `node run.mjs approvals`. Exit 2 means the JSON needs review.
+
+Check the archive before opening it. Its SHA-256 is `713d516991fe4c7c203bfce4772317d138d3bbe9546f5c338c89150e870d91bf`.
 
 ## Do both exports leave out the same job?
 
@@ -71,7 +76,7 @@ For your own data, save each sheet as a comma-separated UTF-8 CSV with column na
 **Using a terminal?** In a new folder with Node.js 22, run the [example](https://github.com/talonicdev/talonic-mcp/blob/main/examples/replay-check/import.mjs) without an API key.
 
 ```sh
-npm install --ignore-scripts --save-exact @talonic/mcp@0.1.179
+npm install --prefix . --ignore-scripts --no-fund --no-audit --no-save --package-lock=false @talonic/mcp@0.1.181
 node node_modules/@talonic/mcp/examples/replay-check/import.mjs
 ```
 
